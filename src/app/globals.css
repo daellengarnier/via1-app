@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Caveat:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
 
 body {
   background-color: #000000;
@@ -806,4 +806,15 @@ body {
     );
     animation: none;
   }
+}
+
+/* Redesign 2026-12: Trommel der Waschkueche */
+@keyframes via1-drum { to { transform: rotate(360deg); } }
+@keyframes via1-done { 50% { box-shadow: 0 0 0 6px rgba(255, 181, 71, 0.18); } }
+.via1-drum-spin { animation: via1-drum 2.4s linear infinite; }
+.via1-drum-done { animation: via1-done 1.8s ease-in-out infinite; }
+@keyframes via1-sheet-in { from { transform: translateY(24px); opacity: 0; } }
+.via1-sheet-in { animation: via1-sheet-in 0.18s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .via1-drum-spin, .via1-drum-done, .via1-sheet-in { animation: none; }
 }

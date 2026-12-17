@@ -23,7 +23,7 @@ interface LaundryMachineState {
 
 const defaultProgram =
   LAUNDRY_PROGRAMS.find((program) => program.name === "Koch & Buntwaesche") ??
-  LAUNDRY_PROGRAMS[0];
+  LAUNDRY_PROGRAMS[0]!;
 const storageKey = "via1-laundry-demo";
 
 function emptyMachines(): LaundryMachineState[] {

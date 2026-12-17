@@ -166,7 +166,17 @@ Nach einem Merge auf `main` passiert automatisch:
 - Branching: Feature-Branches, kein direkter Push auf `main`
 - TypeScript: strikter Modus, kein `any`
 
-## Design-System (von Alains Prototyp)
+## Design-System "Haus bei Nacht" (Redesign ab 2026-12, Branch `redesign`)
+
+- Farben als Tailwind `night-*` (tailwind.config.ts): Hintergrund `night-bg` #0e1116, Karten `night-card` #161a22 mit Rand `night-line`, Text `night-text`, gedämpft `night-muted`.
+- Akzente mit fester Bedeutung: `night-aqua` #62d0ff = Wasser/Aktion, `night-amber` #ffb547 = fertig/warm (Sauna), `night-lilac` #b9a4ff = Spinnerei, `night-bean` #c8a37a = Kaffee.
+- Schrift: Space Grotesk (`font-grotesk`) für Titel und Zahlen, Inter für Text.
+- Karten `rounded-[24px]`, Knöpfe rund (`rounded-full`), Touch-Ziele mind. 44 px.
+- Komponenten in `src/components/v2/`: `HomeV2` (Start), `LaundryWidget` (Waschküche + Tumbler), `widgets.tsx` (alle Start-Widgets), `AllesSheet`, `BottomNavV2`, `Sheet`.
+- Neues Widget = Eintrag in `HOME_BLOCK_IDS`/`DEFAULT_WIDGET_SIZES` (home-layout.ts) + Fall in `Widget()` und `WIDGET_LABELS` (widgets.tsx).
+- Alte Komponenten (`HomeScreen`, `BottomNav`, `HamburgerMenu`, `LaundryTimers`) sind noch im Repo, aber nicht mehr eingebunden. Löschen, sobald alle Seiten umgestellt sind.
+
+## Design-System (von Alains Prototyp, alt)
 
 - Hintergrund: `#0a0a0a` (sehr dunkel)
 - Panels: halbtransparent mit Gradient

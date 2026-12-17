@@ -4,6 +4,8 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { notify } from "@/lib/notify";
 import {
+  DRYER_PROGRAMS,
+  LAUNDRY_FINISHED_WINDOW_MIN,
   LAUNDRY_MACHINES,
   LAUNDRY_PROGRAMS,
   clampLaundryDuration,
@@ -80,11 +82,38 @@ async function getLaundryState(currentUserId: string) {
     },
   });
 
+  // Fertig, aber noch nicht ausgeraeumt: Timer abgelaufen, nicht
+  // gestoppt, innerhalb des Fensters. Wird mit DELETE "ausgeraeumt".
+  const finishedSince = new Date(
+    now.getTime() - LAUNDRY_FINISHED_WINDOW_MIN * 60_000
+  );
+  const finished = await prisma.laundryTimer.findMany({
+    where: {
+      stoppedAt: null,
+      endsAt: { lte: now, gt: finishedSince },
+      machineKey: { in: LAUNDRY_MACHINES.map((m) => m.key) },
+    },
+    orderBy: { endsAt: "desc" },
+    include: { starter: { select: { id: true, name: true } } },
+  });
+
   return LAUNDRY_MACHINES.map((machine) => {
     const timer = active.find((t) => t.machineKey === machine.key);
+    const done = timer
+      ? undefined
+      : finished.find((t) => t.machineKey === machine.key);
     return {
       key: machine.key,
       name: machine.name,
+      short: machine.short,
+      kind: machine.kind,
+      finished: done
+        ? {
+            endsAt: done.endsAt.toISOString(),
+            starterName: done.starter.name,
+            isStartedByCurrentUser: done.starterId === currentUserId,
+          }
+        : null,
       timer: timer
         ? {
             id: timer.id,
@@ -111,6 +140,7 @@ export async function GET() {
   return NextResponse.json({
     machines: await getLaundryState(userId),
     programs: LAUNDRY_PROGRAMS,
+    dryerPrograms: DRYER_PROGRAMS,
   });
 }
 
@@ -224,13 +254,18 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: "Ungueltige Maschine" }, { status: 400 });
   }
 
+  // Stoppt eine laufende Waesche oder markiert eine fertige als
+  // ausgeraeumt (beides: stoppedAt setzen).
+  const now = new Date();
   await prisma.laundryTimer.updateMany({
     where: {
       machineKey,
       stoppedAt: null,
-      endsAt: { gt: new Date() },
+      endsAt: {
+        gt: new Date(now.getTime() - LAUNDRY_FINISHED_WINDOW_MIN * 60_000),
+      },
     },
-    data: { stoppedAt: new Date() },
+    data: { stoppedAt: now },
   });
 
   return NextResponse.json({ machines: await getLaundryState(userId) });

@@ -1,5 +1,5 @@
-import HomeScreen from "@/components/HomeScreen";
+import HomeV2 from "@/components/v2/HomeV2";
 
 export default function Home() {
-  return <HomeScreen />;
+  return <HomeV2 />;
 }
