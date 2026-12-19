@@ -168,7 +168,7 @@ export default function PinnwandPage() {
           placeholder="Nachricht an alle …"
           className="h-12 min-w-0 flex-1 rounded-full border border-clay-edge bg-clay-card px-4 text-[15px] placeholder:text-clay-muted focus:border-clay-coral focus:outline-none"
         />
-        <button type="submit" className="h-12 rounded-full bg-clay-coral px-5 text-sm font-semibold text-white">
+        <button type="submit" className="h-12 rounded-full bg-clay-coral px-5 text-sm font-semibold text-clay-white">
           Pinnen
         </button>
       </form>
@@ -198,7 +198,7 @@ export default function PinnwandPage() {
                     <button type="button" onClick={() => setEditing(null)} className="h-10 rounded-full px-4 text-sm text-clay-soft">
                       Abbrechen
                     </button>
-                    <button type="button" onClick={saveEdit} className="h-10 rounded-full bg-clay-coral px-4 text-sm font-semibold text-white">
+                    <button type="button" onClick={saveEdit} className="h-10 rounded-full bg-clay-coral px-4 text-sm font-semibold text-clay-white">
                       Speichern
                     </button>
                   </div>

@@ -1,5 +1,7 @@
 "use client";
 
+import { TabIcon } from "@/components/AnimatedBackground";
+
 import { useState, useEffect, useCallback } from "react";
 import { TabHeader } from "@/components/TabHeader";
 import { SaunaChart } from "@/components/SaunaChart";
@@ -186,14 +188,7 @@ export default function SaunaPage() {
 
       {/* Heizen Toggle — oberhalb der Temperatur */}
       <div className="mb-4 flex flex-col items-center gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/icon-sauna.webp"
-          alt=""
-          className="tab-btn-icon glow-red"
-          loading="eager"
-          fetchPriority="high"
-        />
+        <TabIcon src="/icon-sauna.webp" glow="glow-red" />
         <button
           onClick={() => {
             if (isHeating) stopHeating();

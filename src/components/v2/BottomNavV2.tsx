@@ -46,7 +46,7 @@ export function BottomNavV2() {
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-extrabold ${
-                active ? "clay-pill bg-clay-coral text-white" : "text-clay-soft"
+                active ? "clay-pill bg-clay-coral text-clay-white" : "text-clay-soft"
               }`}
             >
               <Icon d={item.d} />

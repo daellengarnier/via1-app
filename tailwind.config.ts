@@ -1,5 +1,12 @@
 import type { Config } from "tailwindcss";
 
+// Design-Schalter (2026-12): Grundfarben als CSS-Variablen, damit das
+// Knete-Design (html[data-design="clay"]) die ganze App umfaerben kann,
+// ohne jede Seite anzufassen. Werte in src/app/globals.css.
+const v = (name: string) => `rgb(var(--c-${name}) / <alpha-value>)`;
+const grays = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
+const gray = Object.fromEntries(grays.map((n) => [n, v(`gray-${n}`)]));
+
 const config: Config = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -9,9 +16,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        accent: "#b8f068",
-        secondary: "#ff6b2b",
-        dark: "#0a0a0a",
+        accent: v("accent"),
+        secondary: v("secondary"),
+        dark: v("dark"),
+        white: v("white"),
+        black: v("black"),
+        gray,
         // Redesign 2026-12 ("Knete")
         clay: {
           bg: "#ede0cb",
@@ -29,6 +39,8 @@ const config: Config = {
           mint: "#9fdcc0",
           peach: "#f2a48e",
           lilac: "#cdbff0",
+          // fixes Weiss fuer Schrift auf farbigen Pillen (white ist umschaltbar)
+          white: "#fffaf3",
         },
       },
       fontFamily: {

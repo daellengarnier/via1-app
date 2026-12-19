@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useCurrentKaffee } from "@/lib/kaffee-store";
-import { AnimatedBackground } from "@/components/AnimatedBackground";
+import { AnimatedBackground, TabIcon } from "@/components/AnimatedBackground";
 import { compressImage } from "@/lib/image-compress";
 import {
   FALLBACK_RAST_SORTIMENT,
@@ -261,14 +261,7 @@ export default function KaffeePage() {
         </div>
       )}
       <div className="mb-2 flex justify-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/pic-kaffee.webp"
-          alt=""
-          className="tab-btn-icon glow-amber"
-          loading="eager"
-          fetchPriority="high"
-        />
+        <TabIcon src="/pic-kaffee.webp" glow="glow-amber" />
       </div>
       <h1 className="mb-1 text-center font-display font-bold uppercase tracking-wider text-3xl text-amber-200">
         Kaffee-Abo

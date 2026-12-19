@@ -1,5 +1,7 @@
 "use client";
 
+import { TabIcon } from "@/components/AnimatedBackground";
+
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -526,14 +528,7 @@ export default function TerminePage() {
     <div className="relative p-4 pb-20">
       <TabHeader icon="/icon-termine.webp" color="orange" showIcon={false} />
       <div className="mb-4 flex flex-col items-center gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/icon-termine.webp"
-          alt=""
-          className="tab-btn-icon glow-orange"
-          loading="eager"
-          fetchPriority="high"
-        />
+        <TabIcon src="/icon-termine.webp" glow="glow-orange" />
         <WaveDivider color="orange" variant={0} />
         <button
           onClick={() => {

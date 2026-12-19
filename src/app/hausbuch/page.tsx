@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { AnimatedBackground } from "@/components/AnimatedBackground";
+import { AnimatedBackground, TabIcon } from "@/components/AnimatedBackground";
 import { compressImage } from "@/lib/image-compress";
 
 type ArticleType = "INFO" | "GUIDE" | "CHECKLIST" | "PLACE" | "CONTACT";
@@ -187,8 +187,7 @@ export default function HausbuchPage() {
     <div className="relative p-4 pb-20">
       <AnimatedBackground icon="/pic-hausbuch.webp" glowClass="glow-violet" showIcon={false} />
       <div className="mb-2 flex justify-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/pic-hausbuch.webp" alt="" className="tab-btn-icon glow-violet" loading="eager" fetchPriority="high" />
+        <TabIcon src="/pic-hausbuch.webp" glow="glow-violet" />
       </div>
       <h1 className="mb-1 text-center font-display font-bold uppercase tracking-wider text-3xl text-violet-300">Hausbuch</h1>
       <p className="mb-4 text-center text-sm text-violet-300/70">Anleitungen, Orte und Wissen rund ums Via 1</p>

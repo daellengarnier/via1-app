@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
-import { AnimatedBackground } from "@/components/AnimatedBackground";
+import { AnimatedBackground, TabIcon } from "@/components/AnimatedBackground";
 import { WaveDivider } from "@/components/WaveDivider";
 
 interface Participant {
@@ -483,14 +483,7 @@ export default function AktivitaetenPage() {
         showIcon={false}
       />
       <div className="mb-4 flex flex-col items-center gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/pic-aktivitaeten.webp"
-          alt=""
-          className="tab-btn-icon glow-blue"
-          loading="eager"
-          fetchPriority="high"
-        />
+        <TabIcon src="/pic-aktivitaeten.webp" glow="glow-blue" />
         <WaveDivider color="blue" variant={3} />
         <button
           onClick={() => setShowCreate(!showCreate)}

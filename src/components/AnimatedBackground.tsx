@@ -22,6 +22,32 @@ const PARTICLES = [
   { left: "70%", top: "15%", anim: "c", duration: 20, delay: -2, blur: "blur-soft" },
 ];
 
+// Knete-Design: passende Knetfigur zum klassischen Tab-Icon. Beide
+// Bilder werden gerendert, CSS zeigt je nach html[data-design] eines
+// (kein Hydration-Mismatch, kein Flackern).
+const CLAY_ICONS: Record<string, string> = {
+  "/icon-termine.webp": "/clay/calendar.webp",
+  "/icon-aufgaben.webp": "/clay/tasks.webp",
+  "/icon-sauna.webp": "/clay/sauna.webp",
+  "/icon-gaesti.webp": "/clay/gaesti.webp",
+  "/pic-aktivitaeten.webp": "/clay/activity.webp",
+  "/pic-bewohnende.webp": "/clay/bewohnende.webp",
+  "/pic-bilder.webp": "/clay/bilder.webp",
+  "/pic-flohmi.webp": "/clay/flohmi.webp",
+  "/pic-hausbuch.webp": "/clay/hausbuch.webp",
+  "/pic-kaffee.webp": "/clay/coffee.webp",
+  "🍳": "/clay/pot.webp",
+  "📅": "/clay/calendar.webp",
+  "🛒": "/clay/einkauf.webp",
+  "🛠️": "/clay/schaeden.webp",
+  "🥛": "/clay/milch.webp",
+  "🧹": "/clay/clean.webp",
+};
+
+export function clayIconFor(icon: string): string | undefined {
+  return CLAY_ICONS[icon];
+}
+
 export function AnimatedBackground({
   icon = "/pyramid.webp",
   glowClass = "",
@@ -60,7 +86,16 @@ export function AnimatedBackground({
           <img
             src={icon}
             alt=""
-            className={`via-tab-icon ${glowClass}`}
+            className={`via-tab-icon design-classic-only ${glowClass}`}
+            loading="eager"
+          />
+        )}
+        {showIcon && clayIconFor(icon) && (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={clayIconFor(icon)}
+            alt=""
+            className="clay-tab-icon clay-obj design-clay-only"
             loading="eager"
           />
         )}
@@ -81,6 +116,28 @@ export function AnimatedBackground({
           />
         ))}
       </div>
+    </>
+  );
+}
+
+// Icon oben auf den Unterseiten: klassisch Neon, im Knete-Design die
+// passende Knetfigur (CSS waehlt je nach html[data-design]).
+export function TabIcon({ src, glow = "" }: { src: string; glow?: string }) {
+  const clay = clayIconFor(src);
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt=""
+        className={`tab-btn-icon ${clay ? "design-classic-only" : ""} ${glow}`}
+        loading="eager"
+        fetchPriority="high"
+      />
+      {clay && (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img src={clay} alt="" className="clay-btn-icon clay-obj design-clay-only" loading="eager" />
+      )}
     </>
   );
 }

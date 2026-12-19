@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { useSession } from "next-auth/react";
-import { AnimatedBackground } from "@/components/AnimatedBackground";
+import { AnimatedBackground, TabIcon } from "@/components/AnimatedBackground";
 import { compressImage } from "@/lib/image-compress";
 
 interface Comment {
@@ -243,14 +243,7 @@ export default function FlohmiPage() {
         showIcon={false}
       />
       <div className="mb-2 flex justify-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/pic-flohmi.webp"
-          alt=""
-          className="tab-btn-icon glow-pink"
-          loading="eager"
-          fetchPriority="high"
-        />
+        <TabIcon src="/pic-flohmi.webp" glow="glow-pink" />
       </div>
       <h1 className="mb-1 text-center font-display font-bold uppercase tracking-wider text-3xl text-pink-300">
         Flohmi

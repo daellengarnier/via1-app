@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AnimatedBackground } from "@/components/AnimatedBackground";
+import { AnimatedBackground, TabIcon } from "@/components/AnimatedBackground";
 
 interface Bild {
   id: string;
@@ -76,14 +76,7 @@ export default function BilderPage() {
       </button>
 
       <div className="mb-2 flex justify-center">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/pic-bilder.webp"
-          alt=""
-          className="tab-btn-icon glow-silver"
-          loading="eager"
-          fetchPriority="high"
-        />
+        <TabIcon src="/pic-bilder.webp" glow="glow-silver" />
       </div>
       <h1 className="mb-1 text-center font-display font-bold uppercase tracking-wider text-3xl text-gray-200">
         Bilder

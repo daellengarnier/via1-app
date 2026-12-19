@@ -131,7 +131,7 @@ function Pill({ machine, now }: { machine: Machine; now: number }) {
   }
   if (machine.finished) {
     return (
-      <span className="clay-pill rounded-full bg-clay-coral px-3 py-1 text-[13px] font-extrabold text-white">fertig!</span>
+      <span className="clay-pill rounded-full bg-clay-coral px-3 py-1 text-[13px] font-extrabold text-clay-white">fertig!</span>
     );
   }
   return (
@@ -373,7 +373,7 @@ function MachineSheet({
             type="button"
             disabled={busy}
             onClick={onStop}
-            className="h-10 shrink-0 rounded-full bg-clay-brick px-4 text-sm font-semibold text-white disabled:opacity-50"
+            className="h-10 shrink-0 rounded-full bg-clay-brick px-4 text-sm font-semibold text-clay-white disabled:opacity-50"
           >
             Ausgeräumt
           </button>
@@ -435,7 +435,7 @@ function MachineSheet({
         type="button"
         disabled={busy}
         onClick={() => onStart(custom ? "Eigene Zeit" : programs[picked]!.name, minutes)}
-        className="h-14 rounded-full bg-clay-coral text-base font-semibold text-white disabled:opacity-50"
+        className="h-14 rounded-full bg-clay-coral text-base font-semibold text-clay-white disabled:opacity-50"
       >
         {machine.kind === "dryer" ? "Tumbler starten" : "Wäsche starten"}
       </button>

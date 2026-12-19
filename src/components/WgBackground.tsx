@@ -73,9 +73,9 @@ export function WgBackground() {
 
   return (
     <div
-      className="via-bg"
+      className="via-bg bg-black"
       aria-hidden="true"
-      style={{ ...bgStyle, backgroundColor: "#000000" }}
+      style={bgStyle}
     >
       {PARTICLES.map((p, i) => (
         <span

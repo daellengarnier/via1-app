@@ -1,5 +1,7 @@
 "use client";
 
+import { TabIcon } from "@/components/AnimatedBackground";
+
 import { Suspense, useState, useEffect, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -483,14 +485,7 @@ function AufgabenPage() {
     <div className="relative p-4 pb-20">
       <TabHeader icon="/icon-aufgaben.webp" color="yellow" showIcon={false} />
       <div className="mb-4 flex flex-col items-center gap-2">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/icon-aufgaben.webp"
-          alt=""
-          className="tab-btn-icon glow-yellow"
-          loading="eager"
-          fetchPriority="high"
-        />
+        <TabIcon src="/icon-aufgaben.webp" glow="glow-yellow" />
         <WaveDivider color="yellow" variant={1} />
         <button
           onClick={() => setShowCreate(!showCreate)}

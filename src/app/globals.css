@@ -4,6 +4,52 @@
 
 @import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500..800,100,1&family=Nunito:wght@500;600;700;800&display=swap");
 
+/* Design-Schalter: Grundfarben (siehe tailwind.config.ts). Klassisch =
+   Tailwind-Standard, Knete = umgedrehte, warme Skala. */
+:root {
+  --c-white: 255 255 255;
+  --c-black: 0 0 0;
+  --c-dark: 10 10 10;
+  --c-accent: 184 240 104;
+  --c-secondary: 255 107 43;
+  --c-gray-50: 249 250 251;
+  --c-gray-100: 243 244 246;
+  --c-gray-200: 229 231 235;
+  --c-gray-300: 209 213 219;
+  --c-gray-400: 156 163 175;
+  --c-gray-500: 107 114 128;
+  --c-gray-600: 75 85 99;
+  --c-gray-700: 55 65 81;
+  --c-gray-800: 31 41 55;
+  --c-gray-900: 17 24 39;
+  --c-gray-950: 3 7 18;
+}
+html[data-design="clay"] {
+  --c-white: 59 42 30;
+  --c-black: 237 224 203;
+  --c-dark: 237 224 203;
+  --c-accent: 226 115 90;
+  --c-secondary: 63 134 112;
+  --c-gray-50: 59 42 30;
+  --c-gray-100: 64 46 33;
+  --c-gray-200: 74 54 40;
+  --c-gray-300: 90 68 51;
+  --c-gray-400: 111 87 65;
+  --c-gray-500: 138 111 86;
+  --c-gray-600: 168 142 112;
+  --c-gray-700: 220 199 166;
+  --c-gray-800: 230 214 188;
+  --c-gray-900: 246 236 219;
+  --c-gray-950: 241 231 213;
+  color-scheme: light;
+}
+html[data-design="clay"] body {
+  background-color: #ede0cb;
+  color: #3b2a1e;
+  font-family: "Nunito", "Inter", sans-serif;
+}
+
+
 body {
   background-color: #000000;
   color: #e0e0e0;
@@ -821,3 +867,156 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .via1-wobble, .via1-sheet-in { animation: none; }
 }
+
+/* ============================================================
+   Knete-Design fuer alle bestehenden Seiten (Design-Schalter).
+   Greift nur bei html[data-design="clay"]; das klassische Design
+   bleibt unveraendert.
+   ============================================================ */
+.design-clay-only { display: none; }
+html[data-design="clay"] .design-clay-only { display: initial; }
+html[data-design="clay"] .design-classic-only { display: none !important; }
+
+/* Neon raus: Leuchtspots, Partikel, Text-Glows */
+html[data-design="clay"] .via-glow,
+html[data-design="clay"] .via-particle,
+html[data-design="clay"] .wg-bg-glow,
+html[data-design="clay"] .wg-shooting-star { display: none !important; }
+html[data-design="clay"] * { text-shadow: none !important; }
+
+/* Knetfigur oben statt Neon-Icon */
+.clay-tab-icon {
+  position: absolute;
+  top: 4px;
+  left: calc(50% - 86px);
+  width: 172px;
+  height: 172px;
+  object-fit: contain;
+  animation: clay-bob 5s ease-in-out infinite;
+}
+@keyframes clay-bob { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-4px) rotate(1.5deg); } }
+.clay-btn-icon {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  animation: clay-bob 5s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .clay-tab-icon, .clay-btn-icon { animation: none; } }
+
+/* Titel: Fraunces statt Orbitron-Neon */
+html[data-design="clay"] h1.font-display,
+html[data-design="clay"] .tab-title {
+  font-family: "Fraunces", Georgia, serif !important;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: #3b2a1e !important;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 7vw, 2rem) !important;
+}
+/* Orbitron-Labels lesbarer: Nunito, fett */
+html[data-design="clay"] .font-display {
+  font-family: "Nunito", "Inter", sans-serif;
+  font-weight: 800;
+}
+html[data-design="clay"] .font-mono { color: inherit; }
+
+/* Eingabefelder und Karten weicher */
+html[data-design="clay"] input,
+html[data-design="clay"] textarea,
+html[data-design="clay"] select {
+  background-color: #fbf4e8;
+  color: #3b2a1e;
+  border-color: #dcc7a6;
+}
+html[data-design="clay"] input::placeholder,
+html[data-design="clay"] textarea::placeholder { color: #b09478; }
+html[data-design="clay"] .rounded-lg,
+html[data-design="clay"] .rounded-xl { border-radius: 1.1rem; }
+
+/* Pastell-Neonfarben fuer Schrift abdunkeln (auf Creme lesbar) */
+html[data-design="clay"] [class*="text-red-100"],
+html[data-design="clay"] [class*="text-red-200"],
+html[data-design="clay"] [class*="text-red-300"],
+html[data-design="clay"] [class*="text-red-400"] { color: #b91c1c; }
+html[data-design="clay"] [class*="text-red-500"] { color: #dc2626; }
+html[data-design="clay"] [class*="text-orange-100"],
+html[data-design="clay"] [class*="text-orange-200"],
+html[data-design="clay"] [class*="text-orange-300"],
+html[data-design="clay"] [class*="text-orange-400"] { color: #c2410c; }
+html[data-design="clay"] [class*="text-orange-500"] { color: #ea580c; }
+html[data-design="clay"] [class*="text-amber-100"],
+html[data-design="clay"] [class*="text-amber-200"],
+html[data-design="clay"] [class*="text-amber-300"],
+html[data-design="clay"] [class*="text-amber-400"] { color: #b45309; }
+html[data-design="clay"] [class*="text-amber-500"] { color: #d97706; }
+html[data-design="clay"] [class*="text-yellow-100"],
+html[data-design="clay"] [class*="text-yellow-200"],
+html[data-design="clay"] [class*="text-yellow-300"],
+html[data-design="clay"] [class*="text-yellow-400"] { color: #a16207; }
+html[data-design="clay"] [class*="text-yellow-500"] { color: #ca8a04; }
+html[data-design="clay"] [class*="text-lime-100"],
+html[data-design="clay"] [class*="text-lime-200"],
+html[data-design="clay"] [class*="text-lime-300"],
+html[data-design="clay"] [class*="text-lime-400"] { color: #4d7c0f; }
+html[data-design="clay"] [class*="text-lime-500"] { color: #65a30d; }
+html[data-design="clay"] [class*="text-green-100"],
+html[data-design="clay"] [class*="text-green-200"],
+html[data-design="clay"] [class*="text-green-300"],
+html[data-design="clay"] [class*="text-green-400"] { color: #15803d; }
+html[data-design="clay"] [class*="text-green-500"] { color: #16a34a; }
+html[data-design="clay"] [class*="text-emerald-100"],
+html[data-design="clay"] [class*="text-emerald-200"],
+html[data-design="clay"] [class*="text-emerald-300"],
+html[data-design="clay"] [class*="text-emerald-400"] { color: #047857; }
+html[data-design="clay"] [class*="text-emerald-500"] { color: #059669; }
+html[data-design="clay"] [class*="text-teal-100"],
+html[data-design="clay"] [class*="text-teal-200"],
+html[data-design="clay"] [class*="text-teal-300"],
+html[data-design="clay"] [class*="text-teal-400"] { color: #0f766e; }
+html[data-design="clay"] [class*="text-teal-500"] { color: #0d9488; }
+html[data-design="clay"] [class*="text-cyan-100"],
+html[data-design="clay"] [class*="text-cyan-200"],
+html[data-design="clay"] [class*="text-cyan-300"],
+html[data-design="clay"] [class*="text-cyan-400"] { color: #0e7490; }
+html[data-design="clay"] [class*="text-cyan-500"] { color: #0891b2; }
+html[data-design="clay"] [class*="text-sky-100"],
+html[data-design="clay"] [class*="text-sky-200"],
+html[data-design="clay"] [class*="text-sky-300"],
+html[data-design="clay"] [class*="text-sky-400"] { color: #0369a1; }
+html[data-design="clay"] [class*="text-sky-500"] { color: #0284c7; }
+html[data-design="clay"] [class*="text-blue-100"],
+html[data-design="clay"] [class*="text-blue-200"],
+html[data-design="clay"] [class*="text-blue-300"],
+html[data-design="clay"] [class*="text-blue-400"] { color: #1d4ed8; }
+html[data-design="clay"] [class*="text-blue-500"] { color: #2563eb; }
+html[data-design="clay"] [class*="text-indigo-100"],
+html[data-design="clay"] [class*="text-indigo-200"],
+html[data-design="clay"] [class*="text-indigo-300"],
+html[data-design="clay"] [class*="text-indigo-400"] { color: #4338ca; }
+html[data-design="clay"] [class*="text-indigo-500"] { color: #4f46e5; }
+html[data-design="clay"] [class*="text-violet-100"],
+html[data-design="clay"] [class*="text-violet-200"],
+html[data-design="clay"] [class*="text-violet-300"],
+html[data-design="clay"] [class*="text-violet-400"] { color: #6d28d9; }
+html[data-design="clay"] [class*="text-violet-500"] { color: #7c3aed; }
+html[data-design="clay"] [class*="text-purple-100"],
+html[data-design="clay"] [class*="text-purple-200"],
+html[data-design="clay"] [class*="text-purple-300"],
+html[data-design="clay"] [class*="text-purple-400"] { color: #7e22ce; }
+html[data-design="clay"] [class*="text-purple-500"] { color: #9333ea; }
+html[data-design="clay"] [class*="text-fuchsia-100"],
+html[data-design="clay"] [class*="text-fuchsia-200"],
+html[data-design="clay"] [class*="text-fuchsia-300"],
+html[data-design="clay"] [class*="text-fuchsia-400"] { color: #a21caf; }
+html[data-design="clay"] [class*="text-fuchsia-500"] { color: #c026d3; }
+html[data-design="clay"] [class*="text-pink-100"],
+html[data-design="clay"] [class*="text-pink-200"],
+html[data-design="clay"] [class*="text-pink-300"],
+html[data-design="clay"] [class*="text-pink-400"] { color: #be185d; }
+html[data-design="clay"] [class*="text-pink-500"] { color: #db2777; }
+html[data-design="clay"] [class*="text-rose-100"],
+html[data-design="clay"] [class*="text-rose-200"],
+html[data-design="clay"] [class*="text-rose-300"],
+html[data-design="clay"] [class*="text-rose-400"] { color: #be123c; }
+html[data-design="clay"] [class*="text-rose-500"] { color: #e11d48; }

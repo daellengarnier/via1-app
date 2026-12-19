@@ -182,7 +182,7 @@ export default function HomeV2() {
           <button
             type="button"
             onClick={() => setEditing(false)}
-            className="clay-pill h-11 shrink-0 rounded-full bg-clay-coral px-5 text-sm font-extrabold text-white"
+            className="clay-pill h-11 shrink-0 rounded-full bg-clay-coral px-5 text-sm font-extrabold text-clay-white"
           >
             Fertig
           </button>
