@@ -1,26 +1,36 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { BottomNav } from "@/components/BottomNav";
+import { HamburgerMenu } from "@/components/HamburgerMenu";
 import { BottomNavV2 } from "@/components/v2/BottomNavV2";
 import { AllesSheet } from "@/components/v2/AllesSheet";
+import type { Design } from "@/lib/design";
 
 const publicPaths = ["/login", "/setup", "/registrieren"];
 const hiddenPaths = ["/tetris"];
 
-// Seit dem Redesign (2026-12): neue Navigation + "Alles"-Sheet statt
-// BottomNav + HamburgerMenu (die alten Komponenten bleiben vorerst im
-// Repo, bis alle Seiten umgestellt sind).
-export function ConditionalNav() {
+// Navigation je nach Design-Schalter: klassisch BottomNav + Hamburger,
+// im Knete-Design die neue Navigation + "Alles"-Sheet.
+export function ConditionalNav({ design }: { design: Design }) {
   const pathname = usePathname();
   const isPublicPage = publicPaths.some((p) => pathname.startsWith(p));
   const isHidden = hiddenPaths.some((p) => pathname.startsWith(p));
 
   if (isPublicPage || isHidden) return null;
 
+  if (design === "clay") {
+    return (
+      <>
+        <AllesSheet />
+        <BottomNavV2 />
+      </>
+    );
+  }
   return (
     <>
-      <AllesSheet />
-      <BottomNavV2 />
+      <HamburgerMenu />
+      <BottomNav />
     </>
   );
 }

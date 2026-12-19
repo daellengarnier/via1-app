@@ -3,6 +3,7 @@ import "./globals.css";
 import { ConditionalNav } from "@/components/ConditionalNav";
 import { ImpersonationBanner } from "@/components/ImpersonationBanner";
 import { Providers } from "@/components/Providers";
+import { getDesign } from "@/lib/design-server";
 export const metadata: Metadata = {
   title: "Via 1 – Hausgemeinschaft",
   description: "Organisations-App für die Wohngemeinschaft Via 1, Spinnereiweg 17, Bern",
@@ -36,8 +37,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const design = getDesign();
   return (
-    <html lang="de">
+    <html lang="de" data-design={design}>
       <head>
         {/* Tab-Icons + Pyramide vorladen, damit sie sofort beim ersten
             Paint ohne sichtbaren "Rand"-Flash angezeigt werden */}
@@ -59,7 +61,7 @@ export default function RootLayout({
         <Providers>
           <ImpersonationBanner />
           <div className="relative mx-auto max-w-lg">{children}</div>
-          <ConditionalNav />
+          <ConditionalNav design={design} />
         </Providers>
       </body>
     </html>

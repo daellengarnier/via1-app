@@ -63,9 +63,33 @@ export interface HomeLayout {
   sizes: Record<HomeBlockId, WidgetSize>;
 }
 
+// Standard fuer das klassische Design = die bisherige Reihenfolge.
 export const DEFAULT_HOME_LAYOUT: HomeLayout = {
-  // Reihenfolge seit dem Redesign (2026-12). Gespeicherte Layouts
-  // behalten ihre eigene Reihenfolge.
+  order: [
+    "termin",
+    "aktivitaet",
+    "sauna",
+    "aufgaben",
+    "putzen",
+    "divider-1",
+    "kochen",
+    "kaffee",
+    "spinnerei",
+    "pinnwand",
+    "divider-2",
+    "divider-3",
+  ],
+  hidden: ["divider-2", "divider-3"],
+  termineCount: 1,
+  aktivitaetenCount: 1,
+  kochplanDays: 1,
+  sizes: DEFAULT_WIDGET_SIZES,
+};
+
+// Standard fuer das Knete-Design (Redesign 2026-12). Gespeicherte
+// Layouts behalten ihre eigene Reihenfolge.
+export const DEFAULT_HOME_LAYOUT_V2: HomeLayout = {
+  ...DEFAULT_HOME_LAYOUT,
   order: [
     "spinnerei",
     "kaffee",
@@ -80,11 +104,6 @@ export const DEFAULT_HOME_LAYOUT: HomeLayout = {
     "divider-2",
     "divider-3",
   ],
-  hidden: ["divider-2", "divider-3"],
-  termineCount: 1,
-  aktivitaetenCount: 1,
-  kochplanDays: 1,
-  sizes: DEFAULT_WIDGET_SIZES,
 };
 
 export const HOME_BLOCK_LABELS: Record<HomeBlockId, string> = {
@@ -127,8 +146,10 @@ function toSizes(v: unknown): Record<HomeBlockId, WidgetSize> {
 // Macht aus beliebigem (gespeichertem oder geschicktem) JSON ein
 // vollstaendiges Layout: unbekannte IDs raus, fehlende Bloecke hinten
 // in Default-Reihenfolge anhaengen, Duplikate entfernen.
-export function normalizeHomeLayout(raw: unknown): HomeLayout {
-  const d = DEFAULT_HOME_LAYOUT;
+export function normalizeHomeLayout(
+  raw: unknown,
+  d: HomeLayout = DEFAULT_HOME_LAYOUT
+): HomeLayout {
   if (!raw || typeof raw !== "object")
     return { ...d, order: [...d.order], hidden: [...d.hidden], sizes: { ...d.sizes } };
   const o = raw as Partial<Record<keyof HomeLayout, unknown>>;

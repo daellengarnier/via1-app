@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
+import { switchDesign } from "@/lib/design";
 import { Sheet } from "./Sheet";
 import { OPEN_ALLES_EVENT } from "./alles-events";
 
@@ -257,6 +258,13 @@ export function AllesSheet() {
                 Admin: Benutzer &amp; WGs
               </Link>
             )}
+            <button
+              type="button"
+              onClick={() => switchDesign("classic")}
+              className="flex min-h-12 items-center rounded-2xl px-1 text-left text-sm text-clay-soft"
+            >
+              Zurück zum alten Design
+            </button>
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/login" })}

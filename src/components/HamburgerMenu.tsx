@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { signOut, useSession } from "next-auth/react";
+import { switchDesign } from "@/lib/design";
 
 interface MehrItem {
   id: string;
@@ -689,6 +690,19 @@ export function HamburgerMenu() {
               ADMIN · USER-VERWALTUNG
             </Link>
           )}
+
+          {/* Design-Schalter: neues Knete-Design testen (opt-in) */}
+          <button
+            onClick={() => switchDesign("clay")}
+            className="mt-3 w-full rounded-lg border border-accent/50 bg-accent/10 py-3 text-center transition-colors hover:bg-accent/20"
+          >
+            <span className="block font-display text-[10px] font-bold uppercase tracking-widest text-accent">
+              NEUES DESIGN TESTEN
+            </span>
+            <span className="mt-0.5 block text-[11px] text-gray-400">
+              Beta, jederzeit zurückschaltbar
+            </span>
+          </button>
 
           {/* Abmelden */}
           <button

@@ -9,6 +9,7 @@ import { openAlles } from "./alles-events";
 import { DroneOverlay, type DroneFlightInfo } from "@/components/DroneOverlay";
 import {
   normalizeHomeLayout,
+  DEFAULT_HOME_LAYOUT_V2,
   isDivider,
   type HomeBlockId,
   type HomeLayout,
@@ -21,12 +22,12 @@ import {
 const LS_LAYOUT = "via1-home-layout";
 
 function readLayout(): HomeLayout {
-  if (typeof window === "undefined") return normalizeHomeLayout(null);
+  if (typeof window === "undefined") return normalizeHomeLayout(null, DEFAULT_HOME_LAYOUT_V2);
   try {
     const raw = window.localStorage.getItem(LS_LAYOUT);
-    return normalizeHomeLayout(raw ? JSON.parse(raw) : null);
+    return normalizeHomeLayout(raw ? JSON.parse(raw) : null, DEFAULT_HOME_LAYOUT_V2);
   } catch {
-    return normalizeHomeLayout(null);
+    return normalizeHomeLayout(null, DEFAULT_HOME_LAYOUT_V2);
   }
 }
 
@@ -63,7 +64,7 @@ function todayLabel(): string {
 
 export default function HomeV2() {
   const { data: session } = useSession();
-  const [layout, setLayout] = useState<HomeLayout>(() => normalizeHomeLayout(null));
+  const [layout, setLayout] = useState<HomeLayout>(() => normalizeHomeLayout(null, DEFAULT_HOME_LAYOUT_V2));
   const [today, setToday] = useState("");
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState<string>("");
@@ -78,7 +79,7 @@ export default function HomeV2() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d: unknown) => {
         if (!d) return;
-        const l = normalizeHomeLayout(d);
+        const l = normalizeHomeLayout(d, DEFAULT_HOME_LAYOUT_V2);
         setLayout(l);
         window.localStorage.setItem(LS_LAYOUT, JSON.stringify(l));
       })
