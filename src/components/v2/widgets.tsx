@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { useCurrentKaffee } from "@/lib/kaffee-store";
 import { getCurrentWg, usePutzplan } from "@/lib/putzplan-store";
 import type { HomeBlockId, WidgetSize } from "@/lib/home-layout";
+import { SpinnereiSheet, type SpinnereiEvent } from "./SpinnereiSheet";
 
 // Widgets des neuen Starts. Jedes Widget laedt seine Daten selbst,
 // damit ausgeblendete Widgets gar keine Requests machen. Kein Polling
@@ -28,6 +29,18 @@ function useJson<T>(url: string | null, fallback: T): T {
     };
   }, [url]);
   return data;
+}
+
+// Aufsteigende Dampfwoelkchen ueber einer Figur (Sauna, Topf, Kaffee).
+// Reine CSS-Animation, bei prefers-reduced-motion aus (globals.css).
+export function Steam({ className = "" }: { className?: string }) {
+  return (
+    <span aria-hidden="true" className={`clay-steam pointer-events-none absolute ${className}`}>
+      <i />
+      <i />
+      <i />
+    </span>
+  );
 }
 
 // Knete-Figur zu einem Widget (public/clay, mit Seedream generiert).
@@ -54,6 +67,7 @@ export function Card({
   art,
   artSize = 96,
   artClass = "-bottom-3 -right-3",
+  steam,
 }: {
   href?: string;
   children: ReactNode;
@@ -61,11 +75,14 @@ export function Card({
   art?: string;
   artSize?: number;
   artClass?: string;
+  // Position der Dampfwoelkchen, z.B. "right-8 top-1". Ohne Wert kein Dampf.
+  steam?: string;
 }) {
-  const cls = `clay-card relative block overflow-hidden rounded-[28px] bg-clay-card px-4 py-3.5 text-clay-ink ${className}`;
+  const cls = `clay-card relative block overflow-hidden rounded-[24px] bg-clay-card px-3.5 py-3 text-clay-ink ${className}`;
   const inner = (
     <>
       {art && <ClayArt src={art} size={artSize} className={artClass} />}
+      {steam && <Steam className={steam} />}
       {children}
     </>
   );
@@ -108,11 +125,16 @@ function inDays(n: number): string {
 // --- Spinnerei ------------------------------------------------------------
 
 function SpinnereiWidget({ size }: { size: WidgetSize }) {
-  const data = useJson<{ event: { title: string; startAt: string } | null } | null>(
-    "/api/spinnerei/next-event",
-    null
-  );
+  const [reload, setReload] = useState(0);
+  const [open, setOpen] = useState(false);
+  const data = useJson<{
+    event: SpinnereiEvent | null;
+    after?: SpinnereiEvent | null;
+    events?: SpinnereiEvent[];
+    sourceUrl?: string;
+  } | null>(`/api/spinnerei/next-event${reload ? `?r=${reload}` : ""}`, null);
   const ev = data?.event ?? null;
+  const after = data?.after ?? null;
   const date = ev
     ? `${new Date(ev.startAt).toLocaleDateString("de-CH", {
         weekday: "short",
@@ -121,21 +143,50 @@ function SpinnereiWidget({ size }: { size: WidgetSize }) {
         timeZone: ZH,
       })} · ${inDays(daysUntil(ev.startAt))}`
     : "";
+  const afterLine = after
+    ? `danach: ${after.title}, ${new Date(after.startAt).toLocaleDateString("de-CH", { day: "numeric", month: "numeric", timeZone: ZH })}`
+    : "";
+  const sheet = (
+    <SpinnereiSheet
+      open={open}
+      onClose={() => setOpen(false)}
+      events={data?.events ?? (ev ? [ev] : [])}
+      sourceUrl={data?.sourceUrl ?? "https://kulturspinnerei.ch/"}
+      onChanged={() => setReload(Date.now())}
+    />
+  );
+  const btn = "block w-full text-left active:scale-[0.98] transition-transform";
   if (size === "s") {
     return (
-      <Card className="flex min-h-[150px] flex-col gap-1" art="/clay/spinnerei.webp" artSize={92}>
-        <Label color="text-clay-brick">Spinnerei</Label>
-        <span className={`${Big} line-clamp-2 text-[19px]`}>{ev ? ev.title : "Kein Anlass"}</span>
-        {ev && <span className="relative text-[12.5px] font-bold text-clay-muted">{date}</span>}
-      </Card>
+      <>
+        <button type="button" onClick={() => setOpen(true)} className={btn}>
+          <Card className="flex min-h-[128px] flex-col gap-1" art="/clay/spinnerei.webp" artSize={80}>
+            <Label color="text-clay-brick">Spinnerei</Label>
+            <span className={`${Big} line-clamp-2 text-[18px]`}>{ev ? ev.title : "Kein Anlass"}</span>
+            {ev && <span className="relative text-[12px] font-bold text-clay-muted">{date}</span>}
+          </Card>
+        </button>
+        {sheet}
+      </>
     );
   }
   return (
-    <Card className="flex min-h-[118px] flex-col justify-center gap-0.5 pl-[124px]" art="/clay/spinnerei.webp" artSize={128} artClass="-left-2 -top-1">
-      <Label color="text-clay-brick">Nächster Anlass · Spinnerei</Label>
-      <span className={`${Big} line-clamp-2 text-[26px]`}>{ev ? ev.title : "Kein Anlass geplant"}</span>
-      {ev && <span className="relative text-[13px] font-bold text-clay-muted">{date}</span>}
-    </Card>
+    <>
+      <button type="button" onClick={() => setOpen(true)} className={btn}>
+        <Card className="flex min-h-[100px] flex-col justify-center gap-0.5 pl-[104px]" art="/clay/spinnerei.webp" artSize={108} artClass="-left-2 -top-1">
+          <Label color="text-clay-brick">Nächster Anlass · Spinnerei</Label>
+          <span className={`${Big} line-clamp-1 text-[23px]`}>{ev ? ev.title : "Kein Anlass geplant"}</span>
+          {ev && (
+            <span className="relative truncate text-[12.5px] font-bold text-clay-muted">
+              {date}
+              {ev.subtitle ? ` · ${ev.subtitle}` : ""}
+            </span>
+          )}
+          {afterLine && <span className="relative truncate text-[11.5px] font-bold text-clay-label">{afterLine}</span>}
+        </Card>
+      </button>
+      {sheet}
+    </>
   );
 }
 
@@ -144,20 +195,37 @@ function SpinnereiWidget({ size }: { size: WidgetSize }) {
 function KaffeeWidget({ size }: { size: WidgetSize }) {
   const [state] = useCurrentKaffee();
   const k = state.kaffee;
+  const notes = (k.duftnotizen ?? "")
+    .split(/[,/;·]|\bund\b/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .slice(0, size === "l" ? 4 : 3);
   const sub = [k.herkunft, k.fairtrade ? "Fairtrade" : ""].filter(Boolean).join(" · ");
   return (
     <Card
       href="/kaffee"
-      className={`flex flex-col gap-1 ${size === "l" ? "min-h-[118px] pr-[120px]" : "min-h-[168px]"}`}
+      className={`flex flex-col gap-1 ${size === "l" ? "min-h-[100px] pr-[100px]" : "min-h-[140px]"}`}
       art="/clay/coffee.webp"
-      artSize={size === "l" ? 120 : 112}
+      artSize={size === "l" ? 100 : 96}
       artClass={size === "l" ? "-right-2 -top-1" : "-bottom-4 -right-2"}
+      steam={size === "l" ? "right-9 -top-1" : "bottom-14 right-8"}
     >
       <Label>In der Mühle</Label>
-      <span className={`${Big} line-clamp-2 text-[19px]`}>{k.name}</span>
-      <span className={`relative line-clamp-2 text-[12.5px] font-bold text-clay-muted ${size === "s" ? "max-w-[90px]" : ""}`}>
-        {sub || (state.changedBy ? `von ${state.changedBy}` : "Sorte eintragen")}
-      </span>
+      <span className={`${Big} line-clamp-2 text-[18px]`}>{k.name}</span>
+      {(sub || !notes.length) && (
+        <span className={`relative line-clamp-1 text-[12px] font-bold text-clay-muted ${size === "s" ? "max-w-[96px]" : ""}`}>
+          {sub || (state.changedBy ? `von ${state.changedBy}` : "Sorte eintragen")}
+        </span>
+      )}
+      {notes.length > 0 && (
+        <span className={`relative mt-0.5 flex flex-wrap gap-1 ${size === "s" ? "max-w-[100px]" : ""}`}>
+          {notes.map((n) => (
+            <span key={n} className="clay-tag rounded-full bg-clay-raised px-2 py-[1px] text-[11px] font-extrabold text-clay-ink">
+              {n}
+            </span>
+          ))}
+        </span>
+      )}
     </Card>
   );
 }
@@ -182,7 +250,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
   const art = "/clay/calendar.webp";
   if (!next) {
     return (
-      <Card href="/termine" className="flex min-h-[110px] flex-col gap-1" art={art} artSize={84}>
+      <Card href="/termine" className="flex min-h-[92px] flex-col gap-1" art={art} artSize={72}>
         <Label>Termine</Label>
         <Empty>Nichts geplant</Empty>
       </Card>
@@ -192,7 +260,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
   const wd = d.toLocaleDateString("de-CH", { weekday: "short" }).replace(".", "");
   if (size === "s") {
     return (
-      <Card href="/termine" className="flex min-h-[150px] flex-col gap-1" art={art} artSize={84}>
+      <Card href="/termine" className="flex min-h-[128px] flex-col gap-1" art={art} artSize={72}>
         <Label>
           {wd} {d.getDate()}. · {next.time}
         </Label>
@@ -201,7 +269,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
     );
   }
   return (
-    <Card href="/termine" className="flex min-h-[96px] items-center gap-3.5 pr-[96px]" art={art} artSize={96} artClass="-right-2 -top-1">
+    <Card href="/termine" className="flex min-h-[84px] items-center gap-3.5 pr-[84px]" art={art} artSize={84} artClass="-right-2 -top-1">
       <span className="clay-pill relative flex h-[56px] w-[52px] shrink-0 flex-col items-center justify-center rounded-[16px] bg-clay-raised">
         <span className="text-[11px] font-extrabold uppercase text-clay-coral">{wd}</span>
         <span className="font-fraunces text-[22px] font-bold leading-none">{d.getDate()}</span>
@@ -236,9 +304,9 @@ function AktivitaetWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href="/aktivitaeten"
-      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[150px]" : "min-h-[110px] pr-[100px]"}`}
+      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[128px]" : "min-h-[92px] pr-[88px]"}`}
       art="/clay/activity.webp"
-      artSize={size === "s" ? 88 : 100}
+      artSize={size === "s" ? 76 : 88}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-2 top-1"}
     >
       <Label>Aktivität</Label>
@@ -297,13 +365,14 @@ function SaunaWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href="/sauna"
-      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[168px]" : "min-h-[110px] pr-[110px]"}`}
+      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[140px]" : "min-h-[92px] pr-[96px]"}`}
       art="/clay/sauna.webp"
-      artSize={size === "s" ? 112 : 112}
+      artSize={96}
       artClass={size === "s" ? "-bottom-4 -right-3" : "-right-2 -top-1"}
+      steam={heating ? (size === "s" ? "bottom-[72px] right-9" : "right-10 -top-1") : undefined}
     >
       <Label>Sauna</Label>
-      <span className={`relative font-fraunces text-[34px] font-extrabold leading-none ${heating ? "text-clay-brick" : "text-clay-ink"}`}>
+      <span className={`relative font-fraunces text-[30px] font-extrabold leading-none ${heating ? "text-clay-brick" : "text-clay-ink"}`}>
         {temp === null ? "–" : `${temp}°`}
       </span>
       <span className="relative text-[12.5px] font-bold text-clay-muted">
@@ -353,10 +422,11 @@ function KochenWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href={href}
-      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[150px]" : "min-h-[96px] justify-center pr-[104px]"}`}
+      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[128px]" : "min-h-[84px] justify-center pr-[88px]"}`}
       art="/clay/pot.webp"
-      artSize={size === "s" ? 92 : 104}
+      artSize={size === "s" ? 80 : 88}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
+      steam={entry?.cook ? (size === "s" ? "bottom-[58px] right-7" : "right-8 -top-1") : undefined}
     >
       <Label>Kochplan heute</Label>
       <span className={`${Big} line-clamp-2 text-[19px]`}>{main}</span>
@@ -373,13 +443,13 @@ function AufgabenWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href="/aufgaben"
-      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[150px]" : "min-h-[96px] pr-[100px]"}`}
+      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[128px]" : "min-h-[84px] pr-[88px]"}`}
       art="/clay/tasks.webp"
-      artSize={size === "s" ? 88 : 96}
+      artSize={size === "s" ? 76 : 84}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
     >
       <Label>Aufgaben</Label>
-      <span className="relative font-fraunces text-[34px] font-extrabold leading-none">{open}</span>
+      <span className="relative font-fraunces text-[30px] font-extrabold leading-none">{open}</span>
       <span className="relative text-[12.5px] font-bold text-clay-muted">offen</span>
     </Card>
   );
@@ -393,9 +463,9 @@ function PutzenWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href="/putzplan"
-      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[150px]" : "min-h-[96px] pr-[100px]"}`}
+      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[128px]" : "min-h-[84px] pr-[88px]"}`}
       art="/clay/clean.webp"
-      artSize={size === "s" ? 88 : 96}
+      artSize={size === "s" ? 76 : 84}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
     >
       <Label>Putzen ist dran</Label>
@@ -420,9 +490,9 @@ function PinnwandWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href="/pinnwand"
-      className={`flex flex-col gap-2 ${size === "s" ? "min-h-[150px]" : "min-h-[110px] pr-[100px]"}`}
+      className={`flex flex-col gap-2 ${size === "s" ? "min-h-[128px]" : "min-h-[92px] pr-[88px]"}`}
       art="/clay/board.webp"
-      artSize={size === "s" ? 84 : 96}
+      artSize={size === "s" ? 72 : 84}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
     >
       <span className="relative flex items-center justify-between">

@@ -1456,3 +1456,18 @@ model DroneComplaintLike {
   @@index([complaintId])
   @@map("drone_complaint_likes")
 }
+
+// Anlaesse der Kulturspinnerei fuer den Start (Redesign 2026-12).
+// Von Admins gepflegt, weil kulturspinnerei.ch kein JSON-LD mehr liefert.
+model SpinnereiEvent {
+  id        String    @id @default(cuid())
+  title     String
+  subtitle  String?
+  startAt   DateTime
+  endAt     DateTime?
+  url       String?
+  createdAt DateTime  @default(now())
+
+  @@index([startAt])
+  @@map("spinnerei_events")
+}

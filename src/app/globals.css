@@ -1057,3 +1057,32 @@ html[data-design="clay"] a.bg-secondary {
 
 /* Schalter-Knoepfe hell statt dunkel */
 html[data-design="clay"] .rounded-full.bg-white:not([class*="bg-white/"]) { background-color: #fffaf3; }
+
+/* Dampfwoelkchen im neuen Start (Sauna heizt, jemand kocht, Kaffee) */
+.clay-steam { width: 30px; height: 40px; z-index: 1; }
+.clay-steam i {
+  position: absolute;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #fffaf3 0%, #f1e4d1 70%, #e4d2ba 100%);
+  box-shadow: 0 2px 3px rgba(120, 80, 50, 0.18);
+  opacity: 0;
+  animation: clay-steam 3.2s ease-out infinite;
+}
+.clay-steam i:nth-child(1) { left: 2px; }
+.clay-steam i:nth-child(2) { left: 11px; width: 11px; height: 11px; animation-delay: 1.05s; }
+.clay-steam i:nth-child(3) { left: 6px; width: 9px; height: 9px; animation-delay: 2.1s; }
+@keyframes clay-steam {
+  0% { transform: translate(0, 0) scale(0.5); opacity: 0; }
+  20% { opacity: 0.95; }
+  60% { transform: translate(4px, -20px) scale(1); opacity: 0.8; }
+  100% { transform: translate(-3px, -36px) scale(1.25); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .clay-steam { display: none; }
+}
+
+/* Alles-Kacheln: langes Druecken oeffnet unser Menu, nicht das des Browsers */
+.alles-tile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }

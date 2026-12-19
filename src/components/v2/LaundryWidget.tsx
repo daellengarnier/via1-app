@@ -258,11 +258,11 @@ export function LaundryWidget() {
           className="flex flex-col items-center gap-1 rounded-3xl pb-1 transition-transform active:scale-95"
           aria-label={`${m.name}: ${subline(m, now)}`}
         >
-          <MachineFigure machine={m} size={118} />
+          <MachineFigure machine={m} size={100} />
           <span className="-mt-2">
             <Pill machine={m} now={now} />
           </span>
-          <span className="mt-1 flex max-w-full flex-col items-center px-1 leading-tight">
+          <span className="mt-0.5 flex max-w-full flex-col items-center px-1 leading-tight">
             <span className="text-[13px] font-extrabold text-clay-ink">{m.short}</span>
             <span className={`max-w-full truncate text-[11.5px] font-bold ${m.finished ? "text-clay-brick" : "text-clay-muted"}`}>
               {subline(m, now)}

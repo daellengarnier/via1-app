@@ -36,6 +36,18 @@ function m2m(table, aTable, bTable) {
 }
 
 const ENSURE_SQL = [
+  // 0111
+  `CREATE TABLE IF NOT EXISTS "spinnerei_events" (
+    "id" TEXT NOT NULL,
+    "title" TEXT NOT NULL,
+    "subtitle" TEXT,
+    "startAt" TIMESTAMP(3) NOT NULL,
+    "endAt" TIMESTAMP(3),
+    "url" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "spinnerei_events_pkey" PRIMARY KEY ("id")
+  )`,
+  `CREATE INDEX IF NOT EXISTS "spinnerei_events_startAt_idx" ON "spinnerei_events"("startAt")`,
   // 0097
   `ALTER TABLE "users" ADD COLUMN IF NOT EXISTS "avatarUpdatedAt" TIMESTAMP(3)`,
   `UPDATE "users" SET "avatarUpdatedAt" = "updatedAt"

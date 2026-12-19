@@ -6,6 +6,8 @@ import { useSession } from "next-auth/react";
 import { LaundryWidget } from "./LaundryWidget";
 import { Widget, WIDGET_LABELS } from "./widgets";
 import { openAlles } from "./alles-events";
+import { readLayout, persistLayout, showWidget, HOME_LAYOUT_EVENT, LS_LAYOUT } from "./home-layout-client";
+import { BellButton, NotificationsSheet, type Notification } from "./NotificationsSheet";
 import { DroneOverlay, type DroneFlightInfo } from "@/components/DroneOverlay";
 import {
   normalizeHomeLayout,
@@ -18,18 +20,6 @@ import {
 // Neuer Start (Redesign 2026-12): Waschkueche fix oben, darunter die
 // Widgets, die jede Person selbst waehlt und anordnet. Gespeichert wie
 // bisher in users.homeLayout (siehe src/lib/home-layout.ts).
-
-const LS_LAYOUT = "via1-home-layout";
-
-function readLayout(): HomeLayout {
-  if (typeof window === "undefined") return normalizeHomeLayout(null, DEFAULT_HOME_LAYOUT_V2);
-  try {
-    const raw = window.localStorage.getItem(LS_LAYOUT);
-    return normalizeHomeLayout(raw ? JSON.parse(raw) : null, DEFAULT_HOME_LAYOUT_V2);
-  } catch {
-    return normalizeHomeLayout(null, DEFAULT_HOME_LAYOUT_V2);
-  }
-}
 
 // Widgets nebeneinander gruppieren: zwei kleine bilden eine Zeile,
 // ein grosses steht allein.
@@ -69,7 +59,8 @@ export default function HomeV2() {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState<string>("");
   const [profileMissing, setProfileMissing] = useState(false);
-  const [notifCount, setNotifCount] = useState(0);
+  const [notifs, setNotifs] = useState<Notification[]>([]);
+  const [bellOpen, setBellOpen] = useState(false);
   const [drone, setDrone] = useState<DroneFlightInfo | null>(null);
 
   useEffect(() => {
@@ -92,13 +83,34 @@ export default function HomeV2() {
         setProfileMissing(!p.fullName || !p.birthday || !p.room);
       })
       .catch(() => {});
-    fetch("/api/notifications")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((n: unknown) => {
-        if (Array.isArray(n)) setNotifCount(n.length);
-      })
-      .catch(() => {});
   }, []);
+
+  const loadNotifs = useCallback(async () => {
+    try {
+      const r = await fetch("/api/notifications", { cache: "no-store" });
+      if (r.ok) setNotifs((await r.json()) as Notification[]);
+    } catch {
+      // ignore
+    }
+  }, []);
+  useEffect(() => {
+    loadNotifs();
+    const id = window.setInterval(() => {
+      if (!document.hidden) loadNotifs();
+    }, 120_000);
+    return () => window.clearInterval(id);
+  }, [loadNotifs]);
+  const unread = notifs.filter((n) => !n.read).length;
+
+  function readAll() {
+    setNotifs((l) => l.map((n) => ({ ...n, read: true })));
+    fetch("/api/notifications", { method: "PATCH" }).catch(() => {});
+  }
+
+  function dismissNotif(n: Notification) {
+    setNotifs((l) => l.filter((x) => x.id !== n.id));
+    fetch(`/api/notifications/${n.id}`, { method: "DELETE" }).catch(() => {});
+  }
 
   // Drohne: globaler Spass-State, Start/Stop in "Alles" > Extras.
   const loadDrone = useCallback(async () => {
@@ -126,13 +138,15 @@ export default function HomeV2() {
 
   function save(next: HomeLayout) {
     setLayout(next);
-    window.localStorage.setItem(LS_LAYOUT, JSON.stringify(next));
-    fetch("/api/home/layout", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(next),
-    }).catch(() => {});
+    persistLayout(next);
   }
+
+  // "Als Widget auf Start" aus dem Alles-Blatt
+  useEffect(() => {
+    const onChange = () => setLayout(readLayout());
+    window.addEventListener(HOME_LAYOUT_EVENT, onChange);
+    return () => window.removeEventListener(HOME_LAYOUT_EVENT, onChange);
+  }, []);
 
   const visible = layout.order.filter((id) => !isDivider(id) && !layout.hidden.includes(id) && WIDGET_LABELS[id]);
   const hidden = layout.order.filter((id) => !isDivider(id) && layout.hidden.includes(id) && WIDGET_LABELS[id]);
@@ -157,23 +171,19 @@ export default function HomeV2() {
   }
 
   function show(id: HomeBlockId) {
-    // ans Ende der sichtbaren Widgets stellen
-    const order = layout.order.filter((x) => x !== id);
-    const lastVisible = visible[visible.length - 1];
-    const at = lastVisible ? order.indexOf(lastVisible) + 1 : 0;
-    order.splice(at, 0, id);
-    save({ ...layout, order, hidden: layout.hidden.filter((x) => x !== id) });
+    const next = showWidget(layout, id);
+    if (next) save(next);
   }
 
   const displayName = name || session?.user?.name || "";
   const initial = displayName.charAt(0).toUpperCase() || "?";
 
   return (
-    <div className="min-h-screen bg-clay-bg px-4 pb-36 pt-5 font-nunito text-clay-ink">
-      <header className="mb-3 flex items-center justify-between gap-3 px-1">
+    <div className="min-h-screen bg-clay-bg px-3.5 pb-32 pt-4 font-nunito text-clay-ink">
+      <header className="mb-2 flex items-center justify-between gap-3 px-1">
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="min-h-[16px] text-[11px] font-extrabold uppercase tracking-[0.1em] text-clay-label">{today}</span>
-          <h1 className="truncate font-fraunces text-[34px] font-bold leading-tight tracking-tight">
+          <h1 className="truncate font-fraunces text-[29px] font-bold leading-tight tracking-tight">
             {editing ? "Start anpassen" : `Hoi ${displayName}`}
             <span className="text-clay-coral">.</span>
           </h1>
@@ -191,28 +201,38 @@ export default function HomeV2() {
             <button
               type="button"
               onClick={() => openAlles()}
-              className="clay-pill flex h-11 items-center gap-2 rounded-full bg-clay-ink px-4 text-sm font-extrabold text-clay-raised"
+              className="clay-pill flex h-10 items-center gap-1.5 rounded-full bg-clay-ink px-3.5 text-sm font-extrabold text-clay-raised"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
               </svg>
               Alles
             </button>
+            <BellButton unread={unread} onClick={() => setBellOpen(true)} />
             <Link
               href="/profil"
-              aria-label={notifCount > 0 ? `Profil, ${notifCount} Benachrichtigungen` : "Profil"}
-              className="clay-pill relative flex h-11 w-11 items-center justify-center rounded-full bg-clay-peach text-[15px] font-extrabold text-clay-ink"
+              aria-label="Profil"
+              className="clay-pill relative flex h-10 w-10 items-center justify-center rounded-full bg-clay-peach text-[15px] font-extrabold text-clay-ink"
             >
               {initial}
-              {notifCount > 0 && (
-                <span className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-clay-bg bg-clay-coral" />
-              )}
             </Link>
           </div>
         )}
       </header>
 
-      <div className="flex flex-col gap-3">
+      <NotificationsSheet
+        open={bellOpen}
+        onClose={() => setBellOpen(false)}
+        items={notifs}
+        onReadAll={readAll}
+        onOpenItem={(n) => {
+          setBellOpen(false);
+          dismissNotif(n);
+        }}
+        onDismiss={dismissNotif}
+      />
+
+      <div className="flex flex-col gap-2.5">
         <LaundryWidget />
 
         {profileMissing && !editing && (
@@ -227,7 +247,7 @@ export default function HomeV2() {
 
         {!editing &&
           toRows(visible, layout).map((row) => (
-            <div key={row.join("+")} className={row.length === 2 ? "grid grid-cols-2 gap-3" : ""}>
+            <div key={row.join("+")} className={row.length === 2 ? "grid grid-cols-2 gap-2.5" : ""}>
               {row.map((id) => (
                 <Widget key={id} id={id} size={layout.sizes[id]} />
               ))}

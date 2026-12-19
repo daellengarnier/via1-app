@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 interface SpinnereiEvent {
+  id?: string;
   title: string;
+  subtitle?: string | null;
   startAt: string;
   endAt: string | null;
   url: string | null;
 }
 
-// 12h Cache fuer den ganzen Route — Spinnerei-Programm aendert sich
-// selten und wir wollen die Drittseite nicht hammern.
-export const revalidate = 60 * 60 * 12;
+// Dynamisch, weil Admins Anlaesse in der App pflegen (spinnerei_events).
+// Der Scrape der Drittseite bleibt per fetch-revalidate 12 h gecacht.
+export const dynamic = "force-dynamic";
 
 // Mehrere URLs probieren, da der Events-Calendar-Plugin-Pfad
 // nicht garantiert /events/ ist und JSON-LD oft auch auf der
@@ -137,7 +140,7 @@ async function fetchHtml(url: string): Promise<string | null> {
   }
 }
 
-async function fetchNextEvent(): Promise<SpinnereiEvent | null> {
+async function fetchUpcoming(): Promise<SpinnereiEvent[]> {
   const allEvents: SpinnereiEvent[] = [];
   for (const url of SOURCE_URLS) {
     const html = await fetchHtml(url);
@@ -156,25 +159,44 @@ async function fetchNextEvent(): Promise<SpinnereiEvent | null> {
   // Dedupe nach (Titel + Startdatum) damit manuell gepflegte Events
   // nicht doppelt erscheinen wenn die Spinnerei sie nachtraeglich auf
   // der Website eintraegt.
-  const combined = [...allEvents, ...FALLBACK_EVENTS];
+  let manual: SpinnereiEvent[] = [];
+  try {
+    const rows = await prisma.spinnereiEvent.findMany({
+      where: { startAt: { gte: new Date(now - 6 * 60 * 60 * 1000) } },
+      orderBy: { startAt: "asc" },
+      take: 20,
+    });
+    manual = rows.map((r) => ({
+      id: r.id,
+      title: r.title,
+      subtitle: r.subtitle,
+      startAt: r.startAt.toISOString(),
+      endAt: r.endAt ? r.endAt.toISOString() : null,
+      url: r.url,
+    }));
+  } catch (err) {
+    console.warn("[spinnerei] db error", err);
+  }
+  // In der App gepflegte zuerst, damit sie beim Dedupe gewinnen.
+  const combined = [...manual, ...allEvents, ...FALLBACK_EVENTS];
   const seen = new Set<string>();
   const upcoming = combined
     .filter(isUpcoming)
     .filter((e) => {
-      const key = `${e.title}|${e.startAt.slice(0, 10)}`;
+      const key = `${e.title.toLowerCase()}|${new Date(e.startAt).toISOString().slice(0, 10)}`;
       if (seen.has(key)) return false;
       seen.add(key);
       return true;
     })
     .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt));
 
-  return upcoming[0] ?? null;
+  return upcoming;
 }
 
 export async function GET() {
-  const event = await fetchNextEvent();
+  const events = await fetchUpcoming();
   return NextResponse.json(
-    { event, sourceUrl: FALLBACK_URL },
-    { headers: { "Cache-Control": "public, s-maxage=3600" } }
+    { event: events[0] ?? null, after: events[1] ?? null, events: events.slice(0, 12), sourceUrl: FALLBACK_URL },
+    { headers: { "Cache-Control": "private, max-age=300" } }
   );
 }
