@@ -13,9 +13,11 @@ import { prisma } from "@/lib/prisma";
 // • completed : Pendenzen die seit der letzten Sitzung (vor diesem
 //               Termin) erledigt wurden. Erscheinen einmalig in
 //               diesem Termin und verschwinden danach.
-// • drafts    : Pendenzen die in DIESEM Termin erstellt wurden und
-//               noch nicht publiziert sind (Sitzung noch offen).
-//               Werden beim "Protokoll abschliessen" publiziert.
+// • drafts    : Pendenzen die in DIESEM Termin erstellt wurden.
+//               Noch nicht publizierte werden beim "Protokoll
+//               abschliessen" publiziert. Bereits publizierte
+//               (published: true) bleiben in der Liste, damit ein
+//               erneutes Ablegen sie weiterhin im PDF hat.
 //
 // Logik fuer "seit der letzten Sitzung":
 //   1. Finde die letzte Sitzung mit einem Datum vor diesem Termin.
@@ -95,7 +97,6 @@ export async function GET(
   const draftsPromise = prisma.aufgabe.findMany({
     where: {
       sourceTerminId: termin.id,
-      publishedAt: null,
     },
     include: {
       assignees: { select: { id: true, name: true } },
@@ -144,6 +145,7 @@ export async function GET(
       assignees: a.assignees,
       sourceTraktandumId: a.sourceTraktandumId,
       sourceTraktandumTitle: a.sourceTraktandum?.title ?? null,
+      published: a.publishedAt != null,
     })),
   });
 }

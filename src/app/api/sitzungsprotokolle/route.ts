@@ -112,15 +112,19 @@ export async function POST(req: Request) {
         where: { id: terminId },
         data: { archivedAt: new Date() },
       });
-      // Drafts (noch nicht publizierte Pendenzen) jetzt publizieren
-      // + Push-Notifications an die Assignees.
+    }
+    // Drafts (noch nicht publizierte Pendenzen) jetzt publizieren
+    // + Push-Notifications an die Assignees. Auch beim erneuten
+    // Ablegen einer schon archivierten Sitzung, sonst blieben
+    // nachtraeglich erfasste Todos unsichtbar.
+    if (termin) {
       const drafts = await prisma.aufgabe.findMany({
         where: { sourceTerminId: terminId, publishedAt: null },
         include: { assignees: { select: { id: true } } },
       });
       if (drafts.length > 0) {
         await prisma.aufgabe.updateMany({
-          where: { sourceTerminId: terminId, publishedAt: null },
+          where: { id: { in: drafts.map((d) => d.id) } },
           data: { publishedAt: new Date() },
         });
         for (const a of drafts) {

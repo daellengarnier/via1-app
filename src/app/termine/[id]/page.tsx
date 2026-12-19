@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import type { jsPDF } from "jspdf";
+import { buildProtokollPdf } from "@/lib/protokoll-pdf";
 import { RichNotes } from "@/components/RichNotes";
 import { renderMarkdown } from "@/lib/markdown-light";
 
@@ -602,335 +604,26 @@ export default function TerminDetailPage() {
     }
   }
 
-  // Baut das PDF-Dokument im Speisekarten-Look (Mesa-Redonda-Style).
-  // Cremfarbener Hintergrund, dunkles Teal als Hauptlinie, bunte
-  // Akzent-Kreise als Trenner. Ruft KEINE Side-Effects auf — der
-  // Caller entscheidet ob er download/preview/archive macht.
+  // PDF-Aufbau liegt in src/lib/protokoll-pdf.ts (geteilt mit dem
+  // Protokoll-Modus).
   async function buildPdfDoc(): Promise<jsPDF | null> {
     if (!termin) return null;
-    // jsPDF (~140 kB) erst laden, wenn wirklich ein PDF gebaut wird —
-    // sonst zahlt jeder Termin-Aufruf den Download.
-    const { jsPDF } = await import("jspdf");
-
-    const doc = new jsPDF({
-      unit: "mm",
-      format: "a4",
-      orientation: "portrait",
+    return buildProtokollPdf({
+      title: termin.title,
+      date: termin.date,
+      time: termin.time,
+      location: termin.location,
+      organizer: termin.organizer,
+      sitzungsleitung: termin.sitzungsleitung,
+      protokollfuehrung: termin.protokollfuehrung,
+      anwesend: termin.anwesend,
+      abgemeldet: termin.abgemeldet,
+      externalAttendees: termin.externalAttendees,
+      traktanden: termin.traktanden,
+      pendenzen: pendenzen?.drafts ?? [],
+      erledigt: pendenzen?.completed ?? [],
+      offen: pendenzen?.open ?? [],
     });
-    const pageWidth = 210;
-    const pageHeight = 297;
-    const marginX = 14;
-    const contentWidth = pageWidth - marginX * 2;
-    let y = 22;
-
-    // === Speisekarten-Farbpalette (vom Beispiel Mesa Redonda) ===
-    const C = {
-      cream: [244, 232, 197] as const,        // #F4E8C5 — Papier-Beige
-      teal: [13, 58, 62] as const,            // #0D3A3E — Dunkles Petrol
-      burnt: [216, 90, 31] as const,          // #D85A1F — Burnt Orange
-      mustard: [214, 168, 50] as const,       // #D6A832 — Senfgelb
-      olive: [122, 136, 66] as const,         // #7A8842 — Olive
-      lightTeal: [58, 142, 139] as const,     // #3A8E8B — Helles Teal
-      rust: [194, 74, 69] as const,           // #C24A45 — Rust-Pink
-      softBlue: [90, 143, 176] as const,      // #5A8FB0 — Weiches Blau
-      muted: [120, 100, 78] as const,         // gedeckter Braun-Ton
-    };
-    // Reihenfolge fuer Punkt-Trenner (klassisch bunte Kreis-Reihe)
-    const dotColors: readonly (readonly [number, number, number])[] = [
-      C.burnt, C.mustard, C.olive, C.teal, C.lightTeal, C.softBlue, C.rust,
-    ];
-
-    // Fuellt den Hintergrund jeder Seite mit Cream.
-    const paintBackground = () => {
-      doc.setFillColor(...C.cream);
-      doc.rect(0, 0, pageWidth, pageHeight, "F");
-    };
-    paintBackground();
-
-    // Box mit teal-Border + cream-Hintergrund
-    const drawBox = (xPos: number, yPos: number, w: number, h: number) => {
-      doc.setFillColor(...C.cream);
-      doc.setDrawColor(...C.teal);
-      doc.setLineWidth(1.0);
-      doc.roundedRect(xPos, yPos, w, h, 3, 3, "FD");
-    };
-
-    const addPageIfNeeded = (need: number) => {
-      if (y + need > pageHeight - 22) {
-        doc.addPage();
-        paintBackground();
-        y = 22;
-      }
-    };
-
-    // === Kleine Ueberschrift "Sitzungsprotokoll" ===
-    doc.setFont("times", "normal");
-    doc.setFontSize(10);
-    doc.setTextColor(...C.teal);
-    doc.text("Sitzungsprotokoll", pageWidth / 2, y, { align: "center" });
-    y += 8;
-
-    // === Titel des Termins, schlicht ===
-    doc.setFont("times", "bold");
-    doc.setFontSize(24);
-    doc.setTextColor(...C.burnt);
-    const titleLines = doc.splitTextToSize(termin.title, contentWidth - 10);
-    for (let i = 0; i < titleLines.length; i++) {
-      doc.text(titleLines[i]!, pageWidth / 2, y + i * 9, { align: "center" });
-    }
-    y += titleLines.length * 9 + 1;
-
-    // Datum + Zeit darunter, italic
-    doc.setFont("times", "italic");
-    doc.setFontSize(11);
-    doc.setTextColor(...C.teal);
-    doc.text(
-      `${formatDate(termin.date)}, ${termin.time}`,
-      pageWidth / 2,
-      y,
-      { align: "center" }
-    );
-    y += 4;
-
-    // Duenne Trennlinie statt bunten Punkten
-    doc.setDrawColor(...C.teal);
-    doc.setLineWidth(0.4);
-    doc.line(marginX + 30, y + 4, pageWidth - marginX - 30, y + 4);
-    y += 10;
-
-    // === Meta-Block als Karten-Box ===
-    const metaRows: [string, string][] = [];
-    if (termin.location) metaRows.push(["Ort", termin.location]);
-    if (termin.organizer)
-      metaRows.push(["Organisiert von", termin.organizer]);
-    if (termin.sitzungsleitung)
-      metaRows.push(["Sitzungsleitung", termin.sitzungsleitung]);
-    if (termin.protokollfuehrung)
-      metaRows.push(["Protokollführung", termin.protokollfuehrung]);
-    metaRows.push([
-      `Anwesend (${termin.anwesend.length + termin.externalAttendees.length})`,
-      [
-        ...termin.anwesend.map((p) => p.name),
-        ...termin.externalAttendees,
-      ].join(", ") || "–",
-    ]);
-
-    // Vorab-Hoehe schaetzen
-    const metaPad = 6;
-    let metaHeight = metaPad + 7; // Section-Header
-    for (const [, value] of metaRows) {
-      const valueLines = doc.splitTextToSize(value, contentWidth - 65);
-      metaHeight += Math.max(6, valueLines.length * 5);
-    }
-    metaHeight += metaPad;
-
-    addPageIfNeeded(metaHeight + 4);
-    drawBox(marginX, y, contentWidth, metaHeight);
-    const metaTop = y + metaPad;
-    // Section-Header "Sitzungsdetails"
-    doc.setFont("times", "bold");
-    doc.setFontSize(12);
-    doc.setTextColor(...C.burnt);
-    doc.text("Sitzungsdetails", marginX + 5, metaTop + 2.5);
-    let metaY = metaTop + 9;
-    doc.setFontSize(10);
-    for (const [label, value] of metaRows) {
-      doc.setFont("times", "italic");
-      doc.setTextColor(...C.olive);
-      doc.text(label, marginX + 5, metaY + 4);
-      doc.setFont("times", "bold");
-      doc.setTextColor(...C.teal);
-      const valueLines = doc.splitTextToSize(value, contentWidth - 65);
-      doc.text(valueLines, marginX + 60, metaY + 4);
-      metaY += Math.max(6, valueLines.length * 5);
-    }
-    y += metaHeight + 6;
-
-    // === Traktanden-Header — schlicht, linksbuendig ===
-    addPageIfNeeded(14);
-    doc.setFont("times", "bold");
-    doc.setFontSize(14);
-    doc.setTextColor(...C.burnt);
-    doc.text("Traktanden", marginX, y + 2);
-    // Duenne Trennlinie rechts vom Text
-    const textW = doc.getTextWidth("Traktanden");
-    doc.setDrawColor(...C.teal);
-    doc.setLineWidth(0.3);
-    doc.line(marginX + textW + 4, y + 1, pageWidth - marginX, y + 1);
-    y += 9;
-
-    if (termin.traktanden.length === 0) {
-      doc.setFont("times", "italic");
-      doc.setFontSize(11);
-      doc.setTextColor(...C.muted);
-      doc.text("Keine Traktanden.", pageWidth / 2, y, { align: "center" });
-      y += 8;
-    } else {
-      termin.traktanden.forEach((t, i) => {
-        // Pendenzen aus diesem Termin/Traktandum (Drafts UND
-        // bereits publizierte — beide moegen im PDF erscheinen).
-        const traktPendenzen = (pendenzen?.drafts ?? []).filter(
-          (d) => d.sourceTraktandumId === t.id
-        );
-
-        // Hoehe der Box vorab schaetzen
-        doc.setFont("times", "bold");
-        doc.setFontSize(13);
-        const titleLines = doc.splitTextToSize(t.title, contentWidth - 22);
-        const cleaned = (t.notes ?? "")
-          .replace(/\*\*([^*]+)\*\*/g, "$1")
-          .replace(/\*([^*]+)\*/g, "$1")
-          .replace(/__([^_]+)__/g, "$1")
-          .replace(/_([^_]+)_/g, "$1")
-          .replace(/^[-*]\s+/gm, "• ");
-        doc.setFont("times", "normal");
-        doc.setFontSize(11);
-        const noteLines = cleaned.trim()
-          ? doc.splitTextToSize(cleaned, contentWidth - 16)
-          : ["— keine Notizen —"];
-        // Pendenzen-Hoehe schaetzen: Box-Padding + Header + pro
-        // Pendenz: 1 Zeile Titel + 1 Zeile Verantwortlich.
-        const pendenzenHeight =
-          traktPendenzen.length > 0
-            ? 4 + 6 + traktPendenzen.length * 9 + 3
-            : 0;
-        const boxHeight =
-          8 + // Padding oben
-          titleLines.length * 6 +
-          (t.createdBy ? 5 : 0) +
-          2 + // kleine Luft
-          noteLines.length * 5 +
-          pendenzenHeight +
-          6; // Padding unten
-
-        addPageIfNeeded(boxHeight + 6);
-
-        // Box zeichnen
-        drawBox(marginX, y, contentWidth, boxHeight);
-        const boxTop = y;
-
-        // Nummer als bunter Kreis (rotiert durch dotColors)
-        const numColor = dotColors[i % dotColors.length]!;
-        doc.setFillColor(...numColor);
-        doc.circle(marginX + 7, boxTop + 8, 3.5, "F");
-        doc.setFont("times", "bold");
-        doc.setFontSize(10);
-        doc.setTextColor(...C.cream);
-        doc.text(String(i + 1), marginX + 7, boxTop + 9.5, {
-          align: "center",
-        });
-
-        // Titel
-        doc.setFont("times", "bold");
-        doc.setFontSize(13);
-        doc.setTextColor(...C.burnt);
-        doc.text(titleLines, marginX + 14, boxTop + 9);
-        let cursor = boxTop + 8 + titleLines.length * 6;
-
-        // "eingebracht von X" italic olive
-        if (t.createdBy) {
-          doc.setFont("times", "italic");
-          doc.setFontSize(9);
-          doc.setTextColor(...C.olive);
-          doc.text(`eingebracht von ${t.createdBy}`, marginX + 14, cursor);
-          cursor += 4;
-        }
-        cursor += 2;
-
-        // Notizen
-        doc.setFontSize(11);
-        if (cleaned.trim()) {
-          doc.setFont("times", "normal");
-          doc.setTextColor(...C.teal);
-          doc.text(noteLines, marginX + 8, cursor);
-        } else {
-          doc.setFont("times", "italic");
-          doc.setTextColor(...C.muted);
-          doc.text(noteLines, marginX + 8, cursor);
-        }
-        cursor += noteLines.length * 5;
-
-        // Pendenzen aus diesem Traktandum — eigene Box mit Teal-
-        // Border + warmem Olive-Tan-Hintergrund, dezenter Schatten.
-        // Visuell klar abgesetzt vom Traktandum-Inhalt.
-        if (traktPendenzen.length > 0) {
-          cursor += 3;
-          const blockX = marginX + 8;
-          const blockW = contentWidth - 16;
-          const blockH = 6 + traktPendenzen.length * 9 + 4;
-          // Haupt-Box: saettiges Olive-Tan + Teal-Border
-          doc.setFillColor(230, 222, 178);
-          doc.setDrawColor(...C.teal);
-          doc.setLineWidth(0.5);
-          doc.roundedRect(blockX, cursor, blockW, blockH, 2, 2, "FD");
-          // Kraeftiger Olive-Akzent-Streifen links
-          doc.setFillColor(...C.olive);
-          doc.rect(blockX + 0.5, cursor + 0.5, 2.5, blockH - 1, "F");
-
-          // Header "PENDENZEN" Burnt-Orange bold small-caps
-          doc.setFont("times", "bold");
-          doc.setFontSize(9);
-          doc.setTextColor(...C.burnt);
-          doc.text(
-            `PENDENZEN${traktPendenzen.length > 1 ? ` (${traktPendenzen.length})` : ""}`,
-            blockX + 6,
-            cursor + 5
-          );
-
-          let py = cursor + 11;
-          for (const p of traktPendenzen) {
-            // Checkbox in olive, kraeftiger
-            doc.setDrawColor(...C.olive);
-            doc.setLineWidth(0.4);
-            doc.rect(blockX + 6, py - 2.7, 2.6, 2.6, "S");
-            // Titel in Teal, fett
-            doc.setFont("times", "bold");
-            doc.setFontSize(10.5);
-            doc.setTextColor(...C.teal);
-            const titleLine = doc.splitTextToSize(
-              p.title,
-              blockW - 14
-            )[0]!;
-            doc.text(titleLine, blockX + 11, py);
-            py += 4;
-            // Verantwortliche darunter italic olive
-            const names =
-              p.assignees.map((a) => a.name).join(", ") ||
-              "noch nicht zugewiesen";
-            doc.setFont("times", "italic");
-            doc.setFontSize(9);
-            doc.setTextColor(...C.olive);
-            doc.text(`verantwortlich: ${names}`, blockX + 11, py);
-            py += 5;
-          }
-          cursor += blockH;
-        }
-
-        y += boxHeight + 5;
-      });
-    }
-
-    // === Footer auf jeder Seite — schlicht ===
-    const pages = doc.getNumberOfPages();
-    for (let p = 1; p <= pages; p++) {
-      doc.setPage(p);
-      // Duenne Trennlinie
-      doc.setDrawColor(...C.teal);
-      doc.setLineWidth(0.3);
-      doc.line(marginX, pageHeight - 13, pageWidth - marginX, pageHeight - 13);
-      doc.setFont("times", "italic");
-      doc.setFontSize(8);
-      doc.setTextColor(...C.muted);
-      doc.text(
-        `Via 1 · Spinnereiweg 17, 3004 Bern · Erstellt am ${new Date().toLocaleDateString("de-CH", { day: "numeric", month: "long", year: "numeric" })} · Seite ${p} von ${pages}`,
-        pageWidth / 2,
-        pageHeight - 8,
-        { align: "center" }
-      );
-    }
-    doc.setPage(pages);
-
-    return doc;
   }
 
   async function downloadPdf() {
@@ -1182,6 +875,22 @@ export default function TerminDetailPage() {
           </p>
         )}
       </div>
+
+      {/* Protokoll-Modus: Vollbild zum Protokollieren, v.a. am Laptop */}
+      {isSitzung && (
+        <Link
+          href={`/termine/${termin.id}/protokoll`}
+          className="mb-4 flex items-center justify-between rounded-lg border border-accent/50 bg-accent/10 px-4 py-3 hover:bg-accent/20"
+        >
+          <span>
+            <span className="block text-sm font-semibold text-accent">📝 Protokoll-Modus öffnen</span>
+            <span className="block text-xs text-gray-400">
+              Grosse Ansicht für den Laptop: Notizen, Todos zuweisen, ablegen
+            </span>
+          </span>
+          <span className="text-accent">›</span>
+        </Link>
+      )}
 
       {/* Sitzungs-Template (nur bei Sitzung) */}
       {isSitzung && (
