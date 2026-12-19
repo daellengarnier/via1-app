@@ -54,7 +54,7 @@ export function ClayArt({ src, size, className = "" }: { src: string; size: numb
       width={size}
       height={size}
       loading="lazy"
-      className={`clay-obj pointer-events-none absolute ${className}`}
+      className={`clay-obj clay-float pointer-events-none absolute ${className}`}
       style={{ width: size, height: size }}
     />
   );
@@ -369,7 +369,7 @@ function SaunaWidget({ size }: { size: WidgetSize }) {
       art="/clay/sauna.webp"
       artSize={96}
       artClass={size === "s" ? "-bottom-4 -right-3" : "-right-2 -top-1"}
-      steam={heating ? (size === "s" ? "bottom-[72px] right-9" : "right-10 -top-1") : undefined}
+      steam={heating || (temp !== null && temp >= 40) ? (size === "s" ? "bottom-[72px] right-9" : "right-10 -top-1") : undefined}
     >
       <Label>Sauna</Label>
       <span className={`relative font-fraunces text-[30px] font-extrabold leading-none ${heating ? "text-clay-brick" : "text-clay-ink"}`}>
@@ -426,7 +426,7 @@ function KochenWidget({ size }: { size: WidgetSize }) {
       art="/clay/pot.webp"
       artSize={size === "s" ? 80 : 88}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
-      steam={entry?.cook ? (size === "s" ? "bottom-[58px] right-7" : "right-8 -top-1") : undefined}
+      steam={wg && data?.unlocked !== false ? (size === "s" ? "bottom-[58px] right-7" : "right-8 -top-1") : undefined}
     >
       <Label>Kochplan heute</Label>
       <span className={`${Big} line-clamp-2 text-[19px]`}>{main}</span>

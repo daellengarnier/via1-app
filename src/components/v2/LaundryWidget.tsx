@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Sheet } from "./Sheet";
 import {
   clampLaundryDuration,
@@ -84,10 +84,21 @@ function useReducedMotion(): boolean {
 function MachineFigure({ machine, size }: { machine: Machine; size: number }) {
   const state = stateOf(machine);
   const reduced = useReducedMotion();
+  // iOS im Stromsparmodus blockiert Autoplay: dann ruettelt das Standbild per CSS.
+  const [noVideo, setNoVideo] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
   const base = `/clay/${machine.key}-${state}`;
-  if (state === "run" && !reduced) {
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    const p = v.play();
+    if (p) p.catch(() => setNoVideo(true));
+  }, [base]);
+  if (state === "run" && !reduced && !noVideo) {
     return (
       <video
+        ref={videoRef}
+        onError={() => setNoVideo(true)}
         key={base}
         className="clay-obj block"
         style={{ width: size, height: size }}
@@ -113,7 +124,7 @@ function MachineFigure({ machine, size }: { machine: Machine; size: number }) {
       aria-hidden="true"
       width={size}
       height={size}
-      className={`clay-obj block ${state === "done" ? "via1-wobble" : ""}`}
+      className={`clay-obj block ${state === "done" ? "via1-wobble" : state === "run" ? "clay-rumble" : ""}`}
       style={{ width: size, height: size }}
     />
   );

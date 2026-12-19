@@ -1086,3 +1086,18 @@ html[data-design="clay"] .rounded-full.bg-white:not([class*="bg-white/"]) { back
 
 /* Alles-Kacheln: langes Druecken oeffnet unser Menu, nicht das des Browsers */
 .alles-tile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+
+/* Figuren im Start wippen sanft, jede etwas versetzt */
+.clay-float { animation: clay-bob 6s ease-in-out infinite; transform-origin: 50% 90%; }
+.clay-card:nth-child(2n) .clay-float, .grid > :nth-child(2n) .clay-float { animation-delay: -2s; }
+.grid > :nth-child(3n) .clay-float { animation-delay: -4s; }
+/* Waschmaschine laeuft, aber das Video darf nicht (Stromsparmodus) */
+.clay-rumble { animation: clay-rumble 0.9s ease-in-out infinite; transform-origin: 50% 95%; }
+@keyframes clay-rumble {
+  0%, 100% { transform: translate(0, 0) rotate(0); }
+  20% { transform: translate(-1px, 0) rotate(-0.8deg); }
+  40% { transform: translate(1px, -1px) rotate(0.8deg); }
+  60% { transform: translate(-1px, 0) rotate(-0.5deg); }
+  80% { transform: translate(1px, 0) rotate(0.5deg); }
+}
+@media (prefers-reduced-motion: reduce) { .clay-float, .clay-rumble { animation: none; } }

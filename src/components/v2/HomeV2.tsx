@@ -46,7 +46,7 @@ function toRows(ids: HomeBlockId[], layout: HomeLayout): HomeBlockId[][] {
 
 function todayLabel(): string {
   return new Date().toLocaleDateString("de-CH", {
-    weekday: "long",
+    weekday: "short",
     day: "numeric",
     month: "long",
   });
@@ -180,14 +180,9 @@ export default function HomeV2() {
 
   return (
     <div className="min-h-screen bg-clay-bg px-3.5 pb-32 pt-4 font-nunito text-clay-ink">
-      <header className="mb-2 flex items-center justify-between gap-3 px-1">
-        <div className="flex min-w-0 flex-col gap-0.5">
+      <header className="mb-2 flex flex-col gap-0.5 px-1">
+        <div className="flex items-center justify-between gap-3">
           <span className="min-h-[16px] text-[11px] font-extrabold uppercase tracking-[0.1em] text-clay-label">{today}</span>
-          <h1 className="truncate font-fraunces text-[29px] font-bold leading-tight tracking-tight">
-            {editing ? "Start anpassen" : `Hoi ${displayName}`}
-            <span className="text-clay-coral">.</span>
-          </h1>
-        </div>
         {editing ? (
           <button
             type="button"
@@ -218,6 +213,11 @@ export default function HomeV2() {
             </Link>
           </div>
         )}
+        </div>
+        <h1 className="font-fraunces text-[29px] font-bold leading-tight tracking-tight">
+          {editing ? "Start anpassen" : `Hoi ${displayName}`}
+          <span className="text-clay-coral">.</span>
+        </h1>
       </header>
 
       <NotificationsSheet
