@@ -123,7 +123,7 @@ function SpinnereiWidget({ size }: { size: WidgetSize }) {
     : "";
   if (size === "s") {
     return (
-      <Card className="flex min-h-[150px] flex-col gap-1" art="/clay/mill.webp" artSize={92}>
+      <Card className="flex min-h-[150px] flex-col gap-1" art="/clay/spinnerei.webp" artSize={92}>
         <Label color="text-clay-brick">Spinnerei</Label>
         <span className={`${Big} line-clamp-2 text-[19px]`}>{ev ? ev.title : "Kein Anlass"}</span>
         {ev && <span className="relative text-[12.5px] font-bold text-clay-muted">{date}</span>}
@@ -131,7 +131,7 @@ function SpinnereiWidget({ size }: { size: WidgetSize }) {
     );
   }
   return (
-    <Card className="flex min-h-[118px] flex-col justify-center gap-0.5 pl-[124px]" art="/clay/mill.webp" artSize={128} artClass="-left-2 -top-1">
+    <Card className="flex min-h-[118px] flex-col justify-center gap-0.5 pl-[124px]" art="/clay/spinnerei.webp" artSize={128} artClass="-left-2 -top-1">
       <Label color="text-clay-brick">Nächster Anlass · Spinnerei</Label>
       <span className={`${Big} line-clamp-2 text-[26px]`}>{ev ? ev.title : "Kein Anlass geplant"}</span>
       {ev && <span className="relative text-[13px] font-bold text-clay-muted">{date}</span>}
