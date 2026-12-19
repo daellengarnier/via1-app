@@ -1060,3 +1060,9 @@ html[data-design="clay"] .rounded-full.bg-white:not([class*="bg-white/"]) { back
 
 /* Alles-Kacheln: langes Druecken oeffnet unser Menu, nicht das des Browsers */
 .alles-tile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+
+/* Bewohnende: Licht der gewaehlten WG im Knete-Haus */
+.house-light { opacity: 0; transition: opacity 0.45s ease; pointer-events: none; }
+.house-light-on { opacity: 1; animation: house-flicker 0.5s ease-out; }
+@keyframes house-flicker { 0% { opacity: 0; } 30% { opacity: 0.9; } 45% { opacity: 0.35; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .house-light, .house-light-on { transition: none; animation: none; } }

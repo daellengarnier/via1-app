@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { AnimatedBackground, TabIcon } from "@/components/AnimatedBackground";
+import { HouseLights } from "@/components/HouseLights";
 import {
   wgs,
   roomTypeIcons,
@@ -570,7 +571,12 @@ export default function BewohnendePage() {
         showIcon={false}
       />
       <div className="mb-2 flex justify-center">
-        <TabIcon src="/pic-bewohnende.webp" glow="glow-green" />
+        <span className="design-classic-only">
+          <TabIcon src="/pic-bewohnende.webp" glow="glow-green" />
+        </span>
+        <span className="design-clay-only">
+          <HouseLights floor={selectedWg.floor} />
+        </span>
       </div>
       <h1 className="mb-1 text-center font-display font-bold uppercase tracking-wider text-3xl text-accent">
         WGs & Bewohnende
