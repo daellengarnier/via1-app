@@ -42,6 +42,9 @@ const CLAY_ICONS: Record<string, string> = {
   "🛠️": "/clay/schaeden.webp",
   "🥛": "/clay/milch.webp",
   "🧹": "/clay/clean.webp",
+  "📌": "/clay/board.webp",
+  "🗓": "/clay/calendar.webp",
+  "🗓️": "/clay/calendar.webp",
 };
 
 export function clayIconFor(icon: string): string | undefined {

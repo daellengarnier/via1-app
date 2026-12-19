@@ -1020,3 +1020,40 @@ html[data-design="clay"] [class*="text-rose-200"],
 html[data-design="clay"] [class*="text-rose-300"],
 html[data-design="clay"] [class*="text-rose-400"] { color: #be123c; }
 html[data-design="clay"] [class*="text-rose-500"] { color: #e11d48; }
+
+/* --- Knete: Feinschliff fuer bestehende Seiten --- */
+/* Karten: weiche Knete-Tiefe statt harter Rahmen */
+html[data-design="clay"] [class*="bg-gray-900"]:not(input):not(textarea):not(select),
+html[data-design="clay"] [class*="bg-gray-950"]:not(input):not(textarea):not(select),
+html[data-design="clay"] .wg-tile,
+html[data-design="clay"] .wg-tile-light,
+html[data-design="clay"] .wg-tile-heavy,
+html[data-design="clay"] .wg-tile-strong {
+  border-color: rgba(220, 199, 166, 0.55) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.75), inset 0 -3px 0 rgba(120, 90, 50, 0.07),
+    0 10px 20px -14px rgba(110, 75, 35, 0.5);
+  background-image: none !important;
+}
+html[data-design="clay"] .wg-glow-border,
+html[data-design="clay"] .rainbow-glow-border,
+html[data-design="clay"] .home-tile-pulse { animation: none !important; }
+
+/* Monospace-Labels als freundliche Nunito-Kapitaelchen */
+html[data-design="clay"] .font-mono {
+  font-family: "Nunito", "Inter", sans-serif;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+html[data-design="clay"] .font-mono.uppercase { letter-spacing: 0.08em; color: #a07a55; }
+
+/* Primaere Buttons: Knete-Pille mit hellem Text */
+html[data-design="clay"] button.bg-accent,
+html[data-design="clay"] a.bg-accent,
+html[data-design="clay"] button.bg-secondary,
+html[data-design="clay"] a.bg-secondary {
+  color: #fffaf3 !important;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.14), 0 4px 8px -3px rgba(150, 70, 40, 0.45);
+}
+
+/* Schalter-Knoepfe hell statt dunkel */
+html[data-design="clay"] .rounded-full.bg-white:not([class*="bg-white/"]) { background-color: #fffaf3; }
