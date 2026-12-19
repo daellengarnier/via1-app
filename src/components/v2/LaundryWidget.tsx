@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Sheet } from "./Sheet";
 import {
   clampLaundryDuration,
@@ -69,54 +69,13 @@ function stateOf(m: Machine): MachineState {
   return "free";
 }
 
-function useReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false);
-  useEffect(() => {
-    const q = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(q.matches);
-    const on = () => setReduced(q.matches);
-    q.addEventListener("change", on);
-    return () => q.removeEventListener("change", on);
-  }, []);
-  return reduced;
-}
-
+// Laeuft eine Maschine, dreht die Trommel als animiertes WebP (Loop aus
+// Seedance). Kein Video mehr: iOS blockiert Autoplay im Stromsparmodus,
+// animierte Bilder laufen immer. Bei "Bewegung reduzieren" das Standbild.
 function MachineFigure({ machine, size }: { machine: Machine; size: number }) {
   const state = stateOf(machine);
-  const reduced = useReducedMotion();
-  // iOS im Stromsparmodus blockiert Autoplay: dann ruettelt das Standbild per CSS.
-  const [noVideo, setNoVideo] = useState(false);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const base = `/clay/${machine.key}-${state}`;
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    const p = v.play();
-    if (p) p.catch(() => setNoVideo(true));
-  }, [base]);
-  if (state === "run" && !reduced && !noVideo) {
-    return (
-      <video
-        ref={videoRef}
-        onError={() => setNoVideo(true)}
-        key={base}
-        className="clay-obj block"
-        style={{ width: size, height: size }}
-        width={size}
-        height={size}
-        autoPlay
-        muted
-        loop
-        playsInline
-        poster={`${base}.webp`}
-        aria-hidden="true"
-      >
-        <source src={`${base}.webm`} type="video/webm" />
-        <source src={`${base}.mp4`} type="video/mp4" />
-      </video>
-    );
-  }
-  return (
+  const img = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={`${base}.webp`}
@@ -124,9 +83,16 @@ function MachineFigure({ machine, size }: { machine: Machine; size: number }) {
       aria-hidden="true"
       width={size}
       height={size}
-      className={`clay-obj block ${state === "done" ? "via1-wobble" : state === "run" ? "clay-rumble" : ""}`}
+      className={`clay-obj block ${state === "done" ? "via1-wobble" : ""}`}
       style={{ width: size, height: size }}
     />
+  );
+  if (state !== "run") return img;
+  return (
+    <picture key={base}>
+      <source srcSet={`${base}-anim.webp`} media="(prefers-reduced-motion: no-preference)" type="image/webp" />
+      {img}
+    </picture>
   );
 }
 

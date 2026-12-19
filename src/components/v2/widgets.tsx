@@ -31,21 +31,21 @@ function useJson<T>(url: string | null, fallback: T): T {
   return data;
 }
 
-// Aufsteigende Dampfwoelkchen ueber einer Figur (Sauna, Topf, Kaffee).
-// Reine CSS-Animation, bei prefers-reduced-motion aus (globals.css).
-export function Steam({ className = "" }: { className?: string }) {
-  return (
-    <span aria-hidden="true" className={`clay-steam pointer-events-none absolute ${className}`}>
-      <i />
-      <i />
-      <i />
-    </span>
-  );
-}
-
 // Knete-Figur zu einem Widget (public/clay, mit Seedream generiert).
-export function ClayArt({ src, size, className = "" }: { src: string; size: number; className?: string }) {
-  return (
+// loop: animiertes WebP (Seedance-Loop, public/clay/<name>-anim.webp).
+// Per <picture>, damit "Bewegung reduzieren" ohne JS das Standbild zeigt.
+export function ClayArt({
+  src,
+  size,
+  className = "",
+  loop = false,
+}: {
+  src: string;
+  size: number;
+  className?: string;
+  loop?: boolean;
+}) {
+  const img = (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={src}
@@ -54,9 +54,16 @@ export function ClayArt({ src, size, className = "" }: { src: string; size: numb
       width={size}
       height={size}
       loading="lazy"
-      className={`clay-obj clay-float pointer-events-none absolute ${className}`}
+      className={`clay-obj pointer-events-none absolute ${className}`}
       style={{ width: size, height: size }}
     />
+  );
+  if (!loop) return img;
+  return (
+    <picture>
+      <source srcSet={src.replace(/\.webp$/, "-anim.webp")} media="(prefers-reduced-motion: no-preference)" type="image/webp" />
+      {img}
+    </picture>
   );
 }
 
@@ -67,7 +74,7 @@ export function Card({
   art,
   artSize = 96,
   artClass = "-bottom-3 -right-3",
-  steam,
+  loop = false,
 }: {
   href?: string;
   children: ReactNode;
@@ -75,14 +82,13 @@ export function Card({
   art?: string;
   artSize?: number;
   artClass?: string;
-  // Position der Dampfwoelkchen, z.B. "right-8 top-1". Ohne Wert kein Dampf.
-  steam?: string;
+  // Figur als Loop animieren (nur wenn es ein -anim.webp gibt)
+  loop?: boolean;
 }) {
   const cls = `clay-card relative block overflow-hidden rounded-[24px] bg-clay-card px-3.5 py-3 text-clay-ink ${className}`;
   const inner = (
     <>
-      {art && <ClayArt src={art} size={artSize} className={artClass} />}
-      {steam && <Steam className={steam} />}
+      {art && <ClayArt src={art} size={artSize} className={artClass} loop={loop} />}
       {children}
     </>
   );
@@ -208,7 +214,7 @@ function KaffeeWidget({ size }: { size: WidgetSize }) {
       art="/clay/coffee.webp"
       artSize={size === "l" ? 100 : 96}
       artClass={size === "l" ? "-right-2 -top-1" : "-bottom-4 -right-2"}
-      steam={size === "l" ? "right-9 -top-1" : "bottom-14 right-8"}
+      loop
     >
       <Label>In der Mühle</Label>
       <span className={`${Big} line-clamp-2 text-[18px]`}>{k.name}</span>
@@ -250,7 +256,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
   const art = "/clay/calendar.webp";
   if (!next) {
     return (
-      <Card href="/termine" className="flex min-h-[92px] flex-col gap-1" art={art} artSize={72}>
+      <Card href="/termine" className="flex min-h-[92px] flex-col gap-1" art={art} artSize={72} loop>
         <Label>Termine</Label>
         <Empty>Nichts geplant</Empty>
       </Card>
@@ -260,7 +266,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
   const wd = d.toLocaleDateString("de-CH", { weekday: "short" }).replace(".", "");
   if (size === "s") {
     return (
-      <Card href="/termine" className="flex min-h-[128px] flex-col gap-1" art={art} artSize={72}>
+      <Card href="/termine" className="flex min-h-[128px] flex-col gap-1" art={art} artSize={72} loop>
         <Label>
           {wd} {d.getDate()}. · {next.time}
         </Label>
@@ -269,7 +275,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
     );
   }
   return (
-    <Card href="/termine" className="flex min-h-[84px] items-center gap-3.5 pr-[84px]" art={art} artSize={84} artClass="-right-2 -top-1">
+    <Card href="/termine" className="flex min-h-[84px] items-center gap-3.5 pr-[84px]" art={art} artSize={84} artClass="-right-2 -top-1" loop>
       <span className="clay-pill relative flex h-[56px] w-[52px] shrink-0 flex-col items-center justify-center rounded-[16px] bg-clay-raised">
         <span className="text-[11px] font-extrabold uppercase text-clay-coral">{wd}</span>
         <span className="font-fraunces text-[22px] font-bold leading-none">{d.getDate()}</span>
@@ -369,7 +375,7 @@ function SaunaWidget({ size }: { size: WidgetSize }) {
       art="/clay/sauna.webp"
       artSize={96}
       artClass={size === "s" ? "-bottom-4 -right-3" : "-right-2 -top-1"}
-      steam={heating || (temp !== null && temp >= 40) ? (size === "s" ? "bottom-[72px] right-9" : "right-10 -top-1") : undefined}
+      loop={heating !== null || (temp !== null && temp >= 40)}
     >
       <Label>Sauna</Label>
       <span className={`relative font-fraunces text-[30px] font-extrabold leading-none ${heating ? "text-clay-brick" : "text-clay-ink"}`}>
@@ -426,7 +432,7 @@ function KochenWidget({ size }: { size: WidgetSize }) {
       art="/clay/pot.webp"
       artSize={size === "s" ? 80 : 88}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
-      steam={wg && data?.unlocked !== false ? (size === "s" ? "bottom-[58px] right-7" : "right-8 -top-1") : undefined}
+      loop
     >
       <Label>Kochplan heute</Label>
       <span className={`${Big} line-clamp-2 text-[19px]`}>{main}</span>
@@ -465,6 +471,7 @@ function PutzenWidget({ size }: { size: WidgetSize }) {
       href="/putzplan"
       className={`flex flex-col gap-1 ${size === "s" ? "min-h-[128px]" : "min-h-[84px] pr-[88px]"}`}
       art="/clay/clean.webp"
+      loop
       artSize={size === "s" ? 76 : 84}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
     >
