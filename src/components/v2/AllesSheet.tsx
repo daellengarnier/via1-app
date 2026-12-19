@@ -127,15 +127,15 @@ function Tile({ it, onMenu }: { it: Item; onMenu: (it: Item) => void }) {
       }
     },
     className:
-      "alles-tile clay-pill relative flex min-h-[86px] select-none flex-col items-center justify-end gap-1 rounded-[20px] bg-clay-raised px-1.5 pb-2 pt-1 text-center",
+      "alles-tile clay-pill relative flex min-h-[86px] select-none flex-col items-center justify-end gap-1 rounded-[20px] bg-[#eee1cf] px-1.5 pb-2 pt-1 text-center",
   };
   const inner = (
     <>
       {it.icon ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={`/clay/${it.icon}.webp`} alt="" aria-hidden="true" width={52} height={52} className="pointer-events-none h-[52px] w-[52px] object-contain mix-blend-multiply" draggable={false} />
+        <img src={`/clay/${it.icon}.webp`} alt="" aria-hidden="true" width={52} height={52} className="clay-obj pointer-events-none h-[56px] w-[56px] object-contain" draggable={false} />
       ) : (
-        <span aria-hidden="true" className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-clay-bg font-fraunces text-[20px] font-bold text-clay-coral">
+        <span aria-hidden="true" className="flex h-[44px] w-[44px] items-center justify-center rounded-full bg-clay-raised font-fraunces text-[20px] font-bold text-clay-coral">
           {it.label.charAt(0)}
         </span>
       )}
@@ -281,7 +281,7 @@ export function AllesSheet() {
                 <button
                   type="button"
                   onClick={toggleDrone}
-                  className="clay-pill flex min-h-[86px] flex-col items-center justify-center gap-1 rounded-[20px] bg-clay-raised px-1.5 text-[12px] font-extrabold"
+                  className="clay-pill flex min-h-[86px] flex-col items-center justify-center gap-1 rounded-[20px] bg-[#eee1cf] px-1.5 text-[12px] font-extrabold"
                 >
                   <span aria-hidden="true" className="text-[26px]">🛸</span>
                   {droneActive ? "Drohne landen" : "Drohne starten"}
