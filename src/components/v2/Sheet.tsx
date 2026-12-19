@@ -2,6 +2,19 @@
 
 import { useEffect, type ReactNode } from "react";
 
+// Scroll-Sperre mit Zaehler: Mehrere Blaetter koennen gleichzeitig offen
+// sein (z.B. Alles + Kachel-Menu). Ohne Zaehler blieb die Sperre am Body
+// haengen, und iOS liess dann die fixierte Menuleiste mitscrollen.
+let locks = 0;
+function lockScroll() {
+  locks += 1;
+  if (locks === 1) document.body.style.overflow = "hidden";
+}
+function unlockScroll() {
+  locks = Math.max(0, locks - 1);
+  if (locks === 0) document.body.style.overflow = "";
+}
+
 // Bottom-Sheet im neuen Look. Schliesst mit Escape oder Tipp auf den
 // abgedunkelten Hintergrund.
 export function Sheet({
@@ -23,11 +36,10 @@ export function Sheet({
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    lockScroll();
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+      unlockScroll();
     };
   }, [open, onClose]);
 

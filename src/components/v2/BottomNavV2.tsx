@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { openAlles } from "./alles-events";
 
@@ -31,11 +32,19 @@ function Icon({ d }: { d: string }) {
 
 export function BottomNavV2() {
   const pathname = usePathname();
+  // Sicherheitsnetz: nach jedem Seitenwechsel ohne offenes Blatt darf der
+  // Body nicht gesperrt bleiben (sonst scrollt die Leiste auf iOS mit).
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      if (!document.querySelector('[role="dialog"][aria-modal="true"]')) document.body.style.overflow = "";
+    }, 400);
+    return () => window.clearTimeout(t);
+  }, [pathname]);
   return (
     <nav
       aria-label="Hauptnavigation"
       className="fixed inset-x-0 bottom-0 z-50 px-3"
-      style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}
+      style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))", transform: "translateZ(0)" }}
     >
       <div className="mx-auto grid h-[60px] max-w-lg grid-cols-4 items-center rounded-full bg-clay-raised/95 px-1.5 font-nunito shadow-[0_10px_26px_-8px_rgba(90,60,30,0.45),inset_0_2px_0_rgba(255,255,255,0.8)]">
         {ITEMS.map((item) => {

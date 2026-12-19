@@ -218,18 +218,12 @@ function KaffeeWidget({ size }: { size: WidgetSize }) {
     >
       <Label>In der Mühle</Label>
       <span className={`${Big} line-clamp-2 text-[18px]`}>{k.name}</span>
-      {(sub || !notes.length) && (
-        <span className={`relative line-clamp-1 text-[12px] font-bold text-clay-muted ${size === "s" ? "max-w-[96px]" : ""}`}>
-          {sub || (state.changedBy ? `von ${state.changedBy}` : "Sorte eintragen")}
-        </span>
-      )}
+      <span className={`relative line-clamp-2 text-[12.5px] font-bold leading-snug text-clay-muted ${size === "s" ? "pr-1" : ""}`}>
+        {sub || (state.changedBy ? `von ${state.changedBy}` : "Sorte eintragen")}
+      </span>
       {notes.length > 0 && (
-        <span className={`relative mt-0.5 flex flex-wrap gap-1 ${size === "s" ? "max-w-[100px]" : ""}`}>
-          {notes.map((n) => (
-            <span key={n} className="clay-tag rounded-full bg-clay-raised px-2 py-[1px] text-[11px] font-extrabold text-clay-ink">
-              {n}
-            </span>
-          ))}
+        <span lang="de" className={`relative mt-0.5 line-clamp-3 break-words text-[12.5px] font-semibold italic leading-snug text-clay-ink [hyphens:auto] ${size === "s" ? "max-w-[62%]" : ""}`}>
+          {notes.join(", ")}
         </span>
       )}
     </Card>
