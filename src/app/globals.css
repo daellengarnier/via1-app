@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Orbitron:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Caveat:wght@400;500;600;700&family=Fraunces:opsz,wght,SOFT,WONK@9..144,500..800,100,1&family=Nunito:wght@500;600;700;800&display=swap");
 
 body {
   background-color: #000000;
@@ -809,12 +809,15 @@ body {
 }
 
 /* Redesign 2026-12: Trommel der Waschkueche */
-@keyframes via1-drum { to { transform: rotate(360deg); } }
-@keyframes via1-done { 50% { box-shadow: 0 0 0 6px rgba(255, 181, 71, 0.18); } }
-.via1-drum-spin { animation: via1-drum 2.4s linear infinite; }
-.via1-drum-done { animation: via1-done 1.8s ease-in-out infinite; }
+/* Redesign "Knete" */
+.font-fraunces { font-variation-settings: "SOFT" 100, "WONK" 1; }
+.clay-obj { -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); }
+.clay-card { box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -4px 0 rgba(120,90,50,.08), 0 10px 22px -14px rgba(110,75,35,.55); }
+.clay-pill { box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), 0 3px 6px -2px rgba(90,60,30,.35); }
+@keyframes via1-wobble { 0%,100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-2px); } }
+.via1-wobble { animation: via1-wobble 1.4s ease-in-out infinite; transform-origin: 50% 90%; }
 @keyframes via1-sheet-in { from { transform: translateY(24px); opacity: 0; } }
 .via1-sheet-in { animation: via1-sheet-in 0.18s ease-out; }
 @media (prefers-reduced-motion: reduce) {
-  .via1-drum-spin, .via1-drum-done, .via1-sheet-in { animation: none; }
+  .via1-wobble, .via1-sheet-in { animation: none; }
 }

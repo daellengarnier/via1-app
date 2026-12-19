@@ -35,26 +35,26 @@ export function Sheet({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-[#3b2a1e]/45"
       onClick={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`via1-sheet-in flex w-full max-w-lg flex-col rounded-t-[28px] border-t border-night-edge bg-night-card text-night-text ${
+        className={`via1-sheet-in flex w-full max-w-lg flex-col rounded-t-[32px] bg-clay-card font-nunito text-clay-ink shadow-[0_-10px_30px_rgba(80,50,20,0.25)] ${
           full ? "h-[92vh]" : "max-h-[92vh]"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-[#3a4456]" />
+        <div className="mx-auto mt-3 h-1 w-10 shrink-0 rounded-full bg-clay-edge" />
         <div className="flex shrink-0 items-center justify-between px-5 pb-2 pt-3">
-          <h2 className="font-grotesk text-2xl font-semibold">{title}</h2>
+          <h2 className="font-fraunces text-[26px] font-bold">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Schliessen"
-            className="flex h-11 w-11 items-center justify-center rounded-full bg-night-raised text-night-soft"
+            className="flex h-11 w-11 items-center justify-center clay-pill rounded-full bg-clay-raised text-clay-soft"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />

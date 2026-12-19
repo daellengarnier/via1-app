@@ -168,19 +168,20 @@ export default function HomeV2() {
   const initial = displayName.charAt(0).toUpperCase() || "?";
 
   return (
-    <div className="min-h-screen bg-night-bg px-4 pb-36 pt-5 font-sans text-night-text">
+    <div className="min-h-screen bg-clay-bg px-4 pb-36 pt-5 font-nunito text-clay-ink">
       <header className="mb-3 flex items-center justify-between gap-3 px-1">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <span className="min-h-[18px] text-[13px] text-night-muted">{today}</span>
-          <h1 className="truncate font-grotesk text-[26px] font-semibold tracking-tight">
+          <span className="min-h-[16px] text-[11px] font-extrabold uppercase tracking-[0.1em] text-clay-label">{today}</span>
+          <h1 className="truncate font-fraunces text-[34px] font-bold leading-tight tracking-tight">
             {editing ? "Start anpassen" : `Hoi ${displayName}`}
+            <span className="text-clay-coral">.</span>
           </h1>
         </div>
         {editing ? (
           <button
             type="button"
             onClick={() => setEditing(false)}
-            className="h-11 shrink-0 rounded-full bg-night-aqua px-5 text-sm font-semibold text-[#07202b]"
+            className="clay-pill h-11 shrink-0 rounded-full bg-clay-coral px-5 text-sm font-extrabold text-white"
           >
             Fertig
           </button>
@@ -189,7 +190,7 @@ export default function HomeV2() {
             <button
               type="button"
               onClick={() => openAlles()}
-              className="flex h-11 items-center gap-2 rounded-full bg-night-raised px-3.5 text-sm font-medium"
+              className="clay-pill flex h-11 items-center gap-2 rounded-full bg-clay-ink px-4 text-sm font-extrabold text-clay-raised"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
                 <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
@@ -199,24 +200,24 @@ export default function HomeV2() {
             <Link
               href="/profil"
               aria-label={notifCount > 0 ? `Profil, ${notifCount} Benachrichtigungen` : "Profil"}
-              className="relative flex h-11 w-11 items-center justify-center rounded-full bg-night-aqua text-[15px] font-semibold text-night-bg"
+              className="clay-pill relative flex h-11 w-11 items-center justify-center rounded-full bg-clay-peach text-[15px] font-extrabold text-clay-ink"
             >
               {initial}
               {notifCount > 0 && (
-                <span className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-night-bg bg-night-amber" />
+                <span className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-clay-bg bg-clay-coral" />
               )}
             </Link>
           </div>
         )}
       </header>
 
-      <div className="flex flex-col gap-2.5">
+      <div className="flex flex-col gap-3">
         <LaundryWidget />
 
         {profileMissing && !editing && (
           <Link
             href="/profil"
-            className="flex items-center justify-between gap-3 rounded-[20px] border border-night-amber/30 bg-night-amber/10 px-4 py-3 text-sm text-[#ffcf85]"
+            className="flex items-center justify-between gap-3 clay-card rounded-[22px] bg-clay-peach/60 px-4 py-3 text-sm font-bold text-[#5a2416]"
           >
             Dein Profil ist noch nicht vollständig
             <span aria-hidden="true">›</span>
@@ -225,7 +226,7 @@ export default function HomeV2() {
 
         {!editing &&
           toRows(visible, layout).map((row) => (
-            <div key={row.join("+")} className={row.length === 2 ? "grid grid-cols-2 gap-2.5" : ""}>
+            <div key={row.join("+")} className={row.length === 2 ? "grid grid-cols-2 gap-3" : ""}>
               {row.map((id) => (
                 <Widget key={id} id={id} size={layout.sizes[id]} />
               ))}
@@ -238,16 +239,16 @@ export default function HomeV2() {
               {visible.map((id, i) => (
                 <li
                   key={id}
-                  className="flex items-center gap-2 rounded-[20px] border border-dashed border-[#3a4456] bg-night-card py-2 pl-4 pr-2"
+                  className="flex items-center gap-2 clay-card rounded-[22px] border-2 border-dashed border-clay-edge bg-clay-card py-2 pl-4 pr-2"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[15px] font-semibold">{WIDGET_LABELS[id]}</span>
-                    <span className="text-xs text-night-muted">{layout.sizes[id] === "l" ? "gross" : "klein"}</span>
+                    <span className="text-xs text-clay-muted">{layout.sizes[id] === "l" ? "gross" : "klein"}</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => toggleSize(id)}
-                    className="h-10 rounded-full bg-night-raised px-3 text-xs font-medium"
+                    className="clay-pill h-10 rounded-full bg-clay-raised px-3 text-xs font-extrabold"
                   >
                     {layout.sizes[id] === "l" ? "Klein" : "Gross"}
                   </button>
@@ -256,7 +257,7 @@ export default function HomeV2() {
                     aria-label={`${WIDGET_LABELS[id]} nach oben`}
                     disabled={i === 0}
                     onClick={() => move(id, -1)}
-                    className="h-10 w-10 rounded-full bg-night-raised disabled:opacity-30"
+                    className="clay-pill h-10 w-10 rounded-full bg-clay-raised disabled:opacity-30"
                   >
                     ↑
                   </button>
@@ -265,7 +266,7 @@ export default function HomeV2() {
                     aria-label={`${WIDGET_LABELS[id]} nach unten`}
                     disabled={i === visible.length - 1}
                     onClick={() => move(id, 1)}
-                    className="h-10 w-10 rounded-full bg-night-raised disabled:opacity-30"
+                    className="clay-pill h-10 w-10 rounded-full bg-clay-raised disabled:opacity-30"
                   >
                     ↓
                   </button>
@@ -273,7 +274,7 @@ export default function HomeV2() {
                     type="button"
                     aria-label={`${WIDGET_LABELS[id]} entfernen`}
                     onClick={() => hide(id)}
-                    className="h-10 w-10 rounded-full bg-night-raised text-night-amber"
+                    className="clay-pill h-10 w-10 rounded-full bg-clay-raised text-clay-brick"
                   >
                     −
                   </button>
@@ -282,16 +283,16 @@ export default function HomeV2() {
             </ul>
             {hidden.length > 0 && (
               <section className="mt-3 flex flex-col gap-2 px-1">
-                <h2 className="font-grotesk text-lg font-semibold">Widgets hinzufügen</h2>
+                <h2 className="font-fraunces text-xl font-bold">Widgets hinzufügen</h2>
                 <div className="flex flex-wrap gap-2">
                   {hidden.map((id) => (
                     <button
                       key={id}
                       type="button"
                       onClick={() => show(id)}
-                      className="flex h-10 items-center gap-1.5 rounded-full border border-night-edge bg-night-raised px-3.5 text-[13px]"
+                      className="clay-pill flex h-10 items-center gap-1.5 rounded-full bg-clay-raised px-3.5 text-[13px] font-bold"
                     >
-                      <span className="text-base text-night-aqua">+</span>
+                      <span className="text-base text-clay-coral">+</span>
                       {WIDGET_LABELS[id]}
                     </button>
                   ))}
@@ -305,7 +306,7 @@ export default function HomeV2() {
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="mt-1 flex h-11 items-center gap-2 self-center rounded-full border border-night-edge px-4 text-[13px] text-night-muted"
+            className="mt-1 flex h-11 items-center gap-2 self-center rounded-full px-4 text-[13px] font-bold text-clay-muted"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />

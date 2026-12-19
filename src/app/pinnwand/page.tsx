@@ -143,18 +143,18 @@ export default function PinnwandPage() {
   }
 
   return (
-    <div className="min-h-screen bg-night-bg px-4 pb-32 pt-5 font-sans text-night-text">
+    <div className="min-h-screen bg-clay-bg px-4 pb-32 pt-5 font-sans text-clay-ink">
       <header className="mb-4 flex items-center gap-3 px-1">
         <Link
           href="/"
           aria-label="Zurück zum Start"
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-night-raised text-night-soft"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-clay-raised text-clay-soft"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </Link>
-        <h1 className="font-grotesk text-[26px] font-semibold">Pinnwand</h1>
+        <h1 className="font-fraunces text-[26px] font-semibold">Pinnwand</h1>
       </header>
 
       <form onSubmit={add} className="mb-5 flex gap-2">
@@ -166,17 +166,17 @@ export default function PinnwandPage() {
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
           placeholder="Nachricht an alle …"
-          className="h-12 min-w-0 flex-1 rounded-full border border-night-edge bg-night-card px-4 text-[15px] placeholder:text-night-muted focus:border-night-aqua focus:outline-none"
+          className="h-12 min-w-0 flex-1 rounded-full border border-clay-edge bg-clay-card px-4 text-[15px] placeholder:text-clay-muted focus:border-clay-coral focus:outline-none"
         />
-        <button type="submit" className="h-12 rounded-full bg-night-aqua px-5 text-sm font-semibold text-[#07202b]">
+        <button type="submit" className="h-12 rounded-full bg-clay-coral px-5 text-sm font-semibold text-white">
           Pinnen
         </button>
       </form>
 
-      {loading && <p className="px-1 text-sm text-night-muted">Lädt …</p>}
-      {error && <p className="px-1 text-sm text-night-amber">{error}</p>}
+      {loading && <p className="px-1 text-sm text-clay-muted">Lädt …</p>}
+      {error && <p className="px-1 text-sm text-clay-brick">{error}</p>}
       {!loading && notes.length === 0 && !error && (
-        <p className="px-1 text-sm text-night-muted">Noch nichts angepinnt.</p>
+        <p className="px-1 text-sm text-clay-muted">Noch nichts angepinnt.</p>
       )}
 
       <ul className="flex flex-col gap-2.5">
@@ -184,7 +184,7 @@ export default function PinnwandPage() {
           const own = n.authorId === userId;
           const isEditing = editing?.id === n.id;
           return (
-            <li key={n.id} className="rounded-[22px] border border-night-line bg-night-card p-4">
+            <li key={n.id} className="rounded-[22px] border border-clay-line bg-clay-card p-4">
               {isEditing ? (
                 <div className="flex flex-col gap-2">
                   <textarea
@@ -192,13 +192,13 @@ export default function PinnwandPage() {
                     onChange={(e) => setEditing({ id: n.id, text: e.target.value })}
                     rows={3}
                     aria-label="Eintrag bearbeiten"
-                    className="rounded-2xl border border-night-edge bg-night-deep p-3 text-[15px] focus:border-night-aqua focus:outline-none"
+                    className="rounded-2xl border border-clay-edge bg-clay-deep p-3 text-[15px] focus:border-clay-coral focus:outline-none"
                   />
                   <div className="flex justify-end gap-2">
-                    <button type="button" onClick={() => setEditing(null)} className="h-10 rounded-full px-4 text-sm text-night-soft">
+                    <button type="button" onClick={() => setEditing(null)} className="h-10 rounded-full px-4 text-sm text-clay-soft">
                       Abbrechen
                     </button>
-                    <button type="button" onClick={saveEdit} className="h-10 rounded-full bg-night-aqua px-4 text-sm font-semibold text-[#07202b]">
+                    <button type="button" onClick={saveEdit} className="h-10 rounded-full bg-clay-coral px-4 text-sm font-semibold text-white">
                       Speichern
                     </button>
                   </div>
@@ -206,18 +206,18 @@ export default function PinnwandPage() {
               ) : (
                 <p className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">{n.text}</p>
               )}
-              <div className="mt-2 flex items-center justify-between gap-2 text-xs text-night-muted">
+              <div className="mt-2 flex items-center justify-between gap-2 text-xs text-clay-muted">
                 <span>
                   {n.author} · {fmtDate(n.date)}
                 </span>
                 <span className="flex items-center gap-1">
                   {own && !isEditing && (
-                    <button type="button" onClick={() => setEditing({ id: n.id, text: n.text })} className="h-9 rounded-full px-3 hover:text-night-text">
+                    <button type="button" onClick={() => setEditing({ id: n.id, text: n.text })} className="h-9 rounded-full px-3 hover:text-clay-ink">
                       Bearbeiten
                     </button>
                   )}
                   {(own || isAdmin) && !isEditing && (
-                    <button type="button" onClick={() => remove(n.id)} className="h-9 rounded-full px-3 hover:text-night-amber">
+                    <button type="button" onClick={() => remove(n.id)} className="h-9 rounded-full px-3 hover:text-clay-brick">
                       Löschen
                     </button>
                   )}
@@ -225,20 +225,20 @@ export default function PinnwandPage() {
               </div>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <ReactionBar reactions={n.reactions ?? []} toggleUrl={`/api/pinnwand/${n.id}/reactions`} onChanged={load} variant="white" />
-                <button type="button" onClick={() => toggleComments(n.id)} className="h-9 rounded-full px-3 text-xs text-night-aqua">
+                <button type="button" onClick={() => toggleComments(n.id)} className="h-9 rounded-full px-3 text-xs text-clay-coral">
                   {n.commentCount > 0 ? `${n.commentCount} Kommentare` : "Kommentieren"}
                 </button>
               </div>
               {openComments === n.id && (
-                <div className="mt-2 flex flex-col gap-2 border-t border-night-line pt-3">
+                <div className="mt-2 flex flex-col gap-2 border-t border-clay-line pt-3">
                   {comments.map((c) => (
                     <div key={c.id} className="flex items-start justify-between gap-2 text-sm">
                       <span>
                         <span className="font-medium">{c.author}</span>{" "}
-                        <span className="text-night-soft">{c.text}</span>
+                        <span className="text-clay-soft">{c.text}</span>
                       </span>
                       {(c.authorId === userId || isAdmin) && (
-                        <button type="button" onClick={() => removeComment(c.id, n.id)} aria-label="Kommentar löschen" className="h-8 w-8 shrink-0 rounded-full text-night-muted hover:text-night-amber">
+                        <button type="button" onClick={() => removeComment(c.id, n.id)} aria-label="Kommentar löschen" className="h-8 w-8 shrink-0 rounded-full text-clay-muted hover:text-clay-brick">
                           ×
                         </button>
                       )}
@@ -250,9 +250,9 @@ export default function PinnwandPage() {
                       onChange={(e) => setCommentDraft(e.target.value)}
                       placeholder="Kommentar …"
                       aria-label="Kommentar"
-                      className="h-10 min-w-0 flex-1 rounded-full border border-night-edge bg-night-deep px-4 text-sm focus:border-night-aqua focus:outline-none"
+                      className="h-10 min-w-0 flex-1 rounded-full border border-clay-edge bg-clay-deep px-4 text-sm focus:border-clay-coral focus:outline-none"
                     />
-                    <button type="submit" className="h-10 rounded-full bg-night-raised px-4 text-sm">
+                    <button type="submit" className="h-10 rounded-full bg-clay-raised px-4 text-sm">
                       Senden
                     </button>
                   </form>

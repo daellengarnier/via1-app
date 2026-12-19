@@ -28,7 +28,7 @@ interface Item {
 const GROUPS: { title: string; color: string; items: Item[] }[] = [
   {
     title: "HAUS",
-    color: "text-night-aqua",
+    color: "text-clay-coral",
     items: [
       { label: "Termine", href: "/termine" },
       { label: "Aufgaben", href: "/aufgaben" },
@@ -46,12 +46,12 @@ const GROUPS: { title: string; color: string; items: Item[] }[] = [
   },
   {
     title: "MEINE WG",
-    color: "text-night-lilac",
+    color: "text-clay-lilac",
     items: [{ label: "Meine WG", href: "/meine-wg" }],
   },
   {
     title: "BEZAHLEN (TWINT)",
-    color: "text-night-bean",
+    color: "text-clay-label",
     items: [
       { label: "Spinnerei", href: "https://pay.raisenow.io/mpmxz", external: true },
       { label: "Verein Uuh", href: "https://pay.raisenow.io/hzqxq", external: true },
@@ -59,7 +59,7 @@ const GROUPS: { title: string; color: string; items: Item[] }[] = [
   },
   {
     title: "ICH",
-    color: "text-night-bean",
+    color: "text-clay-label",
     items: [
       { label: "Profil", href: "/profil" },
       { label: "Feedback", href: "/feedback" },
@@ -67,7 +67,7 @@ const GROUPS: { title: string; color: string; items: Item[] }[] = [
   },
   {
     title: "EXTRAS",
-    color: "text-night-muted",
+    color: "text-clay-muted",
     items: [
       { label: "3D-Modell", href: "/modell" },
       { label: "Bilder", href: "/bilder" },
@@ -166,7 +166,7 @@ export function AllesSheet() {
 
   return (
     <Sheet open={open} onClose={() => setOpen(false)} title="Alles" full>
-      <label className="mb-4 flex h-12 items-center gap-2.5 rounded-full border border-night-edge bg-night-bg px-4 text-night-muted">
+      <label className="mb-4 flex h-12 items-center gap-2.5 rounded-full border border-clay-edge bg-clay-bg px-4 text-clay-muted">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5" />
         </svg>
@@ -175,32 +175,32 @@ export function AllesSheet() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Suchen, z.B. Gäste oder Sauna"
-          className="min-w-0 flex-1 bg-transparent text-[15px] text-night-text placeholder:text-night-muted focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent text-[15px] text-clay-ink placeholder:text-clay-muted focus:outline-none"
         />
       </label>
 
       {!q && notifications.length > 0 && (
         <section className="mb-5 flex flex-col gap-2">
           <div className="flex items-center justify-between px-1">
-            <h3 className="text-xs font-semibold tracking-[0.06em] text-night-amber">
+            <h3 className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-clay-brick">
               BENACHRICHTIGUNGEN · {notifications.length}
             </h3>
-            <button type="button" onClick={clearAll} className="h-9 px-2 text-xs text-night-muted">
+            <button type="button" onClick={clearAll} className="h-9 px-2 text-xs text-clay-muted">
               Alle löschen
             </button>
           </div>
           {notifications.slice(0, 6).map((n) => (
-            <div key={n.id} className="flex items-start gap-2 rounded-2xl border border-night-line bg-night-bg p-3">
+            <div key={n.id} className="flex items-start gap-2 clay-card rounded-2xl bg-clay-raised p-3">
               <Link href={n.link || "/"} onClick={() => dismiss(n.id)} className="min-w-0 flex-1">
                 <span className="block text-sm font-medium">{n.title}</span>
-                {n.body && <span className="block truncate text-xs text-night-muted">{n.body}</span>}
-                <span className="text-[11px] text-night-muted">{age(n.createdAt)}</span>
+                {n.body && <span className="block truncate text-xs text-clay-muted">{n.body}</span>}
+                <span className="text-[11px] text-clay-muted">{age(n.createdAt)}</span>
               </Link>
               <button
                 type="button"
                 onClick={() => dismiss(n.id)}
                 aria-label="Benachrichtigung entfernen"
-                className="h-8 w-8 shrink-0 rounded-full text-night-muted"
+                className="h-8 w-8 shrink-0 rounded-full text-clay-muted"
               >
                 ×
               </button>
@@ -212,7 +212,7 @@ export function AllesSheet() {
       <div className="flex flex-col gap-5">
         {groups.map((g) => (
           <section key={g.title} className="flex flex-col gap-2">
-            <h3 className={`px-1 text-xs font-semibold tracking-[0.06em] ${g.color}`}>{g.title}</h3>
+            <h3 className={`px-1 text-[11px] font-extrabold uppercase tracking-[0.1em] ${g.color}`}>{g.title}</h3>
             <div className="grid grid-cols-2 gap-2">
               {g.items.map((it) =>
                 it.external ? (
@@ -221,16 +221,16 @@ export function AllesSheet() {
                     href={it.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex min-h-12 items-center justify-between rounded-2xl border border-night-line bg-night-bg px-3.5 text-sm"
+                    className="flex min-h-12 items-center justify-between clay-pill rounded-2xl bg-clay-raised px-3.5 font-bold text-sm"
                   >
                     {it.label}
-                    <span aria-hidden="true" className="text-night-muted">↗</span>
+                    <span aria-hidden="true" className="text-clay-muted">↗</span>
                   </a>
                 ) : (
                   <Link
                     key={it.href}
                     href={it.href}
-                    className="flex min-h-12 items-center rounded-2xl border border-night-line bg-night-bg px-3.5 text-sm"
+                    className="flex min-h-12 items-center clay-pill rounded-2xl bg-clay-raised px-3.5 font-bold text-sm"
                   >
                     {it.label}
                   </Link>
@@ -240,27 +240,27 @@ export function AllesSheet() {
                 <button
                   type="button"
                   onClick={toggleDrone}
-                  className="flex min-h-12 items-center rounded-2xl border border-night-line bg-night-bg px-3.5 text-left text-sm disabled:opacity-50"
+                  className="flex min-h-12 items-center clay-pill rounded-2xl bg-clay-raised px-3.5 font-bold text-left text-sm disabled:opacity-50"
                 >
                   {droneActive ? "Drohne landen" : "Drohne starten"}
                 </button>
               )}
             </div>
-            {g.title === "EXTRAS" && droneMsg && <p className="px-1 text-xs text-night-amber">{droneMsg}</p>}
+            {g.title === "EXTRAS" && droneMsg && <p className="px-1 text-xs text-clay-brick">{droneMsg}</p>}
           </section>
         ))}
 
         {!q && (
-          <section className="flex flex-col gap-2 border-t border-night-line pt-4">
+          <section className="flex flex-col gap-2 border-t border-clay-line pt-4">
             {isAdmin && (
-              <Link href="/admin/users" className="flex min-h-12 items-center rounded-2xl px-1 text-sm text-night-soft">
+              <Link href="/admin/users" className="flex min-h-12 items-center rounded-2xl px-1 text-sm text-clay-soft">
                 Admin: Benutzer &amp; WGs
               </Link>
             )}
             <button
               type="button"
               onClick={() => signOut({ callbackUrl: "/login" })}
-              className="flex min-h-12 items-center rounded-2xl px-1 text-left text-sm text-night-soft"
+              className="flex min-h-12 items-center rounded-2xl px-1 text-left text-sm text-clay-soft"
             >
               Abmelden
             </button>

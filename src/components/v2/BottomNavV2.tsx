@@ -37,7 +37,7 @@ export function BottomNavV2() {
       className="fixed inset-x-0 bottom-0 z-50 px-3"
       style={{ paddingBottom: "max(12px, env(safe-area-inset-bottom, 0px))" }}
     >
-      <div className="mx-auto grid h-[60px] max-w-lg grid-cols-4 items-center rounded-full border border-night-edge bg-night-raised px-1.5 font-sans shadow-[0_8px_24px_rgba(0,0,0,0.45)]">
+      <div className="mx-auto grid h-[60px] max-w-lg grid-cols-4 items-center rounded-full bg-clay-raised/95 px-1.5 font-nunito shadow-[0_10px_26px_-8px_rgba(90,60,30,0.45),inset_0_2px_0_rgba(255,255,255,0.8)]">
         {ITEMS.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (
@@ -45,8 +45,8 @@ export function BottomNavV2() {
               key={item.href}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium ${
-                active ? "bg-night-edge text-night-text" : "text-night-soft"
+              className={`flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-extrabold ${
+                active ? "clay-pill bg-clay-coral text-white" : "text-clay-soft"
               }`}
             >
               <Icon d={item.d} />
@@ -57,7 +57,7 @@ export function BottomNavV2() {
         <button
           type="button"
           onClick={() => openAlles()}
-          className="flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-medium text-night-soft"
+          className="flex h-12 flex-col items-center justify-center gap-0.5 rounded-full text-[11px] font-extrabold text-clay-soft"
         >
           <Icon d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
           Alles

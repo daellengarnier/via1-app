@@ -30,39 +30,66 @@ function useJson<T>(url: string | null, fallback: T): T {
   return data;
 }
 
+// Knete-Figur zu einem Widget (public/clay, mit Seedream generiert).
+export function ClayArt({ src, size, className = "" }: { src: string; size: number; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      width={size}
+      height={size}
+      loading="lazy"
+      className={`clay-obj pointer-events-none absolute ${className}`}
+      style={{ width: size, height: size }}
+    />
+  );
+}
+
 export function Card({
   href,
   children,
   className = "",
-  tone = "plain",
+  art,
+  artSize = 96,
+  artClass = "-bottom-3 -right-3",
 }: {
   href?: string;
   children: ReactNode;
   className?: string;
-  tone?: "plain" | "lilac";
+  art?: string;
+  artSize?: number;
+  artClass?: string;
 }) {
-  const base =
-    tone === "lilac"
-      ? "bg-night-lilac text-[#16112a]"
-      : "border border-night-line bg-night-card text-night-text";
-  const cls = `block rounded-[24px] px-4 py-3.5 ${base} ${className}`;
+  const cls = `clay-card relative block overflow-hidden rounded-[28px] bg-clay-card px-4 py-3.5 text-clay-ink ${className}`;
+  const inner = (
+    <>
+      {art && <ClayArt src={art} size={artSize} className={artClass} />}
+      {children}
+    </>
+  );
   if (href) {
     return (
-      <Link href={href} className={`${cls} active:opacity-80`}>
-        {children}
+      <Link href={href} className={`${cls} active:scale-[0.98] transition-transform`}>
+        {inner}
       </Link>
     );
   }
-  return <div className={cls}>{children}</div>;
+  return <div className={cls}>{inner}</div>;
 }
 
-function Label({ children, color = "text-night-muted" }: { children: ReactNode; color?: string }) {
-  return <span className={`text-xs font-semibold tracking-[0.04em] ${color}`}>{children}</span>;
+function Label({ children, color = "text-clay-label" }: { children: ReactNode; color?: string }) {
+  return (
+    <span className={`relative text-[11px] font-extrabold uppercase tracking-[0.1em] ${color}`}>{children}</span>
+  );
 }
 
 function Empty({ children }: { children: ReactNode }) {
-  return <span className="text-sm text-night-muted">{children}</span>;
+  return <span className="relative text-sm font-semibold text-clay-muted">{children}</span>;
 }
+
+const Big = "relative font-fraunces font-bold leading-tight";
 
 function daysUntil(iso: string): number {
   const d = new Date(iso);
@@ -80,46 +107,55 @@ function inDays(n: number): string {
 
 // --- Spinnerei ------------------------------------------------------------
 
-function SpinnereiWidget() {
+function SpinnereiWidget({ size }: { size: WidgetSize }) {
   const data = useJson<{ event: { title: string; startAt: string } | null } | null>(
     "/api/spinnerei/next-event",
     null
   );
   const ev = data?.event ?? null;
+  const date = ev
+    ? `${new Date(ev.startAt).toLocaleDateString("de-CH", {
+        weekday: "short",
+        day: "numeric",
+        month: "numeric",
+        timeZone: ZH,
+      })} · ${inDays(daysUntil(ev.startAt))}`
+    : "";
+  if (size === "s") {
+    return (
+      <Card className="flex min-h-[150px] flex-col gap-1" art="/clay/mill.webp" artSize={92}>
+        <Label color="text-clay-brick">Spinnerei</Label>
+        <span className={`${Big} line-clamp-2 text-[19px]`}>{ev ? ev.title : "Kein Anlass"}</span>
+        {ev && <span className="relative text-[12.5px] font-bold text-clay-muted">{date}</span>}
+      </Card>
+    );
+  }
   return (
-    <Card tone="lilac" className="flex min-h-[132px] flex-col gap-1">
-      <Label color="text-[#2b2150]">SPINNEREI</Label>
-      {ev ? (
-        <>
-          <span className="mt-auto font-grotesk text-[22px] font-bold leading-tight">{ev.title}</span>
-          <span className="text-[13px]">
-            {new Date(ev.startAt).toLocaleDateString("de-CH", {
-              weekday: "short",
-              day: "numeric",
-              month: "numeric",
-              timeZone: ZH,
-            })}{" "}
-            · {inDays(daysUntil(ev.startAt))}
-          </span>
-        </>
-      ) : (
-        <span className="mt-auto text-sm">Kein Anlass geplant</span>
-      )}
+    <Card className="flex min-h-[118px] flex-col justify-center gap-0.5 pl-[124px]" art="/clay/mill.webp" artSize={128} artClass="-left-2 -top-1">
+      <Label color="text-clay-brick">Nächster Anlass · Spinnerei</Label>
+      <span className={`${Big} line-clamp-2 text-[26px]`}>{ev ? ev.title : "Kein Anlass geplant"}</span>
+      {ev && <span className="relative text-[13px] font-bold text-clay-muted">{date}</span>}
     </Card>
   );
 }
 
 // --- Kaffee ---------------------------------------------------------------
 
-function KaffeeWidget() {
+function KaffeeWidget({ size }: { size: WidgetSize }) {
   const [state] = useCurrentKaffee();
   const k = state.kaffee;
   const sub = [k.herkunft, k.fairtrade ? "Fairtrade" : ""].filter(Boolean).join(" · ");
   return (
-    <Card href="/kaffee" className="flex min-h-[132px] flex-col gap-1">
-      <Label color="text-night-bean">IN DER MÜHLE</Label>
-      <span className="mt-auto font-grotesk text-xl font-bold leading-tight">{k.name}</span>
-      <span className="line-clamp-2 text-[13px] text-night-muted">
+    <Card
+      href="/kaffee"
+      className={`flex flex-col gap-1 ${size === "l" ? "min-h-[118px] pr-[120px]" : "min-h-[168px]"}`}
+      art="/clay/coffee.webp"
+      artSize={size === "l" ? 120 : 112}
+      artClass={size === "l" ? "-right-2 -top-1" : "-bottom-4 -right-2"}
+    >
+      <Label>In der Mühle</Label>
+      <span className={`${Big} line-clamp-2 text-[19px]`}>{k.name}</span>
+      <span className={`relative line-clamp-2 text-[12.5px] font-bold text-clay-muted ${size === "s" ? "max-w-[90px]" : ""}`}>
         {sub || (state.changedBy ? `von ${state.changedBy}` : "Sorte eintragen")}
       </span>
     </Card>
@@ -143,42 +179,41 @@ function TerminWidget({ size }: { size: WidgetSize }) {
     .filter((t) => new Date(`${t.date}T${t.time}:00`).getTime() >= now)
     .sort((a, b) => (a.date === b.date ? a.time.localeCompare(b.time) : a.date.localeCompare(b.date)));
   const next = upcoming[0];
+  const art = "/clay/calendar.webp";
   if (!next) {
     return (
-      <Card href="/termine" className="flex flex-col gap-1">
-        <Label>TERMINE</Label>
-        <Empty>Keine anstehenden Termine</Empty>
+      <Card href="/termine" className="flex min-h-[110px] flex-col gap-1" art={art} artSize={84}>
+        <Label>Termine</Label>
+        <Empty>Nichts geplant</Empty>
       </Card>
     );
   }
   const d = new Date(`${next.date}T12:00:00`);
-  const wd = d.toLocaleDateString("de-CH", { weekday: "short" }).replace(".", "").toUpperCase();
+  const wd = d.toLocaleDateString("de-CH", { weekday: "short" }).replace(".", "");
   if (size === "s") {
     return (
-      <Card href="/termine" className="flex min-h-[96px] flex-col gap-1">
-        <Label color="text-night-aqua">
+      <Card href="/termine" className="flex min-h-[150px] flex-col gap-1" art={art} artSize={84}>
+        <Label>
           {wd} {d.getDate()}. · {next.time}
         </Label>
-        <span className="line-clamp-2 text-[15px] font-semibold leading-snug">{next.title}</span>
+        <span className={`${Big} line-clamp-2 text-[17px]`}>{next.title}</span>
       </Card>
     );
   }
   return (
-    <Card href="/termine" className="flex items-center gap-3.5 py-3">
-      <span className="flex h-[52px] w-12 shrink-0 flex-col items-center justify-center rounded-[14px] bg-[#222836]">
-        <span className="text-[11px] font-semibold text-night-aqua">{wd}</span>
-        <span className="font-grotesk text-[19px] font-bold leading-none">{d.getDate()}</span>
+    <Card href="/termine" className="flex min-h-[96px] items-center gap-3.5 pr-[96px]" art={art} artSize={96} artClass="-right-2 -top-1">
+      <span className="clay-pill relative flex h-[56px] w-[52px] shrink-0 flex-col items-center justify-center rounded-[16px] bg-clay-raised">
+        <span className="text-[11px] font-extrabold uppercase text-clay-coral">{wd}</span>
+        <span className="font-fraunces text-[22px] font-bold leading-none">{d.getDate()}</span>
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="truncate text-[15px] font-semibold">{next.title}</span>
-        <span className="truncate text-[13px] text-night-muted">
+      <span className="relative flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className={`${Big} truncate text-[18px]`}>{next.title}</span>
+        <span className="truncate text-[12.5px] font-bold text-clay-muted">
           {next.time}
           {next.location ? ` · ${next.location}` : ""}
+          {upcoming.length > 1 ? ` · +${upcoming.length - 1}` : ""}
         </span>
       </span>
-      {upcoming.length > 1 && (
-        <span className="shrink-0 text-xs text-night-muted">+{upcoming.length - 1} weitere</span>
-      )}
     </Card>
   );
 }
@@ -199,12 +234,18 @@ function AktivitaetWidget({ size }: { size: WidgetSize }) {
     .filter((a) => new Date(a.startAt).getTime() >= Date.now() - 3 * 3_600_000)
     .sort((a, b) => a.startAt.localeCompare(b.startAt))[0];
   return (
-    <Card href="/aktivitaeten" className={`flex flex-col gap-1 ${size === "s" ? "min-h-[96px]" : ""}`}>
-      <Label color="text-night-amber">AKTIVITÄT</Label>
+    <Card
+      href="/aktivitaeten"
+      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[150px]" : "min-h-[110px] pr-[100px]"}`}
+      art="/clay/activity.webp"
+      artSize={size === "s" ? 88 : 100}
+      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-2 top-1"}
+    >
+      <Label>Aktivität</Label>
       {next ? (
         <>
-          <span className={`${size === "s" ? "line-clamp-2" : "truncate"} text-[15px] font-semibold`}>{next.title}</span>
-          <span className="truncate text-[13px] text-night-muted">
+          <span className={`${Big} line-clamp-2 text-[17px]`}>{next.title}</span>
+          <span className="relative truncate text-[12.5px] font-bold text-clay-muted">
             {new Date(next.startAt).toLocaleString("de-CH", {
               weekday: "short",
               day: "numeric",
@@ -225,7 +266,7 @@ function AktivitaetWidget({ size }: { size: WidgetSize }) {
 
 // --- Sauna ----------------------------------------------------------------
 
-function SaunaWidget() {
+function SaunaWidget({ size }: { size: WidgetSize }) {
   const [temp, setTemp] = useState<number | null>(null);
   const [heating, setHeating] = useState<{ startedByName: string; minutesAgo: number } | null>(null);
   useEffect(() => {
@@ -254,15 +295,19 @@ function SaunaWidget() {
     };
   }, []);
   return (
-    <Card href="/sauna" className="flex min-h-[72px] items-center justify-between gap-2">
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-xs text-night-muted">Sauna</span>
-        <span className="truncate text-xs text-night-muted">
-          {heating ? `heizt seit ${heating.minutesAgo} min` : temp === null ? "Sensor offline" : "aus"}
-        </span>
-      </span>
-      <span className={`font-grotesk text-[28px] font-bold ${heating ? "text-night-amber" : "text-night-text"}`}>
+    <Card
+      href="/sauna"
+      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[168px]" : "min-h-[110px] pr-[110px]"}`}
+      art="/clay/sauna.webp"
+      artSize={size === "s" ? 112 : 112}
+      artClass={size === "s" ? "-bottom-4 -right-3" : "-right-2 -top-1"}
+    >
+      <Label>Sauna</Label>
+      <span className={`relative font-fraunces text-[34px] font-extrabold leading-none ${heating ? "text-clay-brick" : "text-clay-ink"}`}>
         {temp === null ? "–" : `${temp}°`}
+      </span>
+      <span className="relative text-[12.5px] font-bold text-clay-muted">
+        {heating ? `heizt seit ${heating.minutesAgo} min` : temp === null ? "Sensor offline" : "aus"}
       </span>
     </Card>
   );
@@ -306,39 +351,55 @@ function KochenWidget({ size }: { size: WidgetSize }) {
     if (size === "l" && entry.menu) sub = `${entry.menu} · ${sub}`;
   }
   return (
-    <Card href={href} className="flex min-h-[72px] flex-col gap-0.5">
-      <span className="text-xs text-night-muted">Kochplan heute</span>
-      <span className="truncate text-[15px] font-semibold">{main}</span>
-      {sub && <span className="truncate text-xs text-night-muted">{sub}</span>}
+    <Card
+      href={href}
+      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[150px]" : "min-h-[96px] justify-center pr-[104px]"}`}
+      art="/clay/pot.webp"
+      artSize={size === "s" ? 92 : 104}
+      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
+    >
+      <Label>Kochplan heute</Label>
+      <span className={`${Big} line-clamp-2 text-[19px]`}>{main}</span>
+      {sub && <span className="relative truncate text-[12.5px] font-bold text-clay-muted">{sub}</span>}
     </Card>
   );
 }
 
 // --- Aufgaben -------------------------------------------------------------
 
-function AufgabenWidget() {
+function AufgabenWidget({ size }: { size: WidgetSize }) {
   const list = useJson<{ done: boolean }[]>("/api/aufgaben", []);
   const open = list.filter((a) => !a.done).length;
   return (
-    <Card href="/aufgaben" className="flex min-h-[72px] items-center justify-between gap-2">
-      <span className="flex flex-col gap-0.5">
-        <span className="text-xs text-night-muted">Aufgaben</span>
-        <span className="text-xs text-night-muted">offen</span>
-      </span>
-      <span className="font-grotesk text-[28px] font-bold">{open}</span>
+    <Card
+      href="/aufgaben"
+      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[150px]" : "min-h-[96px] pr-[100px]"}`}
+      art="/clay/tasks.webp"
+      artSize={size === "s" ? 88 : 96}
+      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
+    >
+      <Label>Aufgaben</Label>
+      <span className="relative font-fraunces text-[34px] font-extrabold leading-none">{open}</span>
+      <span className="relative text-[12.5px] font-bold text-clay-muted">offen</span>
     </Card>
   );
 }
 
 // --- Putzen ---------------------------------------------------------------
 
-function PutzenWidget() {
+function PutzenWidget({ size }: { size: WidgetSize }) {
   const [rotation] = usePutzplan();
   const current = getCurrentWg(rotation);
   return (
-    <Card href="/putzplan" className="flex min-h-[72px] flex-col gap-0.5">
-      <span className="text-xs text-night-muted">Putzen ist dran</span>
-      <span className="truncate text-[15px] font-semibold">{current ?? "–"}</span>
+    <Card
+      href="/putzplan"
+      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[150px]" : "min-h-[96px] pr-[100px]"}`}
+      art="/clay/clean.webp"
+      artSize={size === "s" ? 88 : 96}
+      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
+    >
+      <Label>Putzen ist dran</Label>
+      <span className={`${Big} line-clamp-2 text-[19px]`}>{current ?? "–"}</span>
     </Card>
   );
 }
@@ -357,18 +418,24 @@ function PinnwandWidget({ size }: { size: WidgetSize }) {
   const notes = useJson<Note[]>("/api/pinnwand", []);
   const shown = notes.slice(0, size === "l" ? 2 : 1);
   return (
-    <Card href="/pinnwand" className="flex flex-col gap-2">
-      <span className="flex items-center justify-between">
-        <Label color="text-night-amber">PINNWAND</Label>
-        {notes.length > shown.length && (
-          <span className="text-xs text-night-muted">{notes.length} Einträge</span>
+    <Card
+      href="/pinnwand"
+      className={`flex flex-col gap-2 ${size === "s" ? "min-h-[150px]" : "min-h-[110px] pr-[100px]"}`}
+      art="/clay/board.webp"
+      artSize={size === "s" ? 84 : 96}
+      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
+    >
+      <span className="relative flex items-center justify-between">
+        <Label>Pinnwand</Label>
+        {size === "l" && notes.length > shown.length && (
+          <span className="text-xs font-bold text-clay-muted">{notes.length} Einträge</span>
         )}
       </span>
       {shown.length === 0 && <Empty>Noch nichts angepinnt</Empty>}
       {shown.map((n) => (
-        <span key={n.id} className="flex flex-col gap-0.5">
-          <span className="line-clamp-2 text-sm leading-snug">{n.text}</span>
-          <span className="text-xs text-night-muted">
+        <span key={n.id} className="relative flex flex-col gap-0.5">
+          <span className={`line-clamp-2 text-[14px] font-bold leading-snug ${size === "s" ? "max-w-[110px]" : ""}`}>{n.text}</span>
+          <span className="text-xs font-bold text-clay-muted">
             {n.author}
             {n.commentCount > 0 ? ` · ${n.commentCount} Kommentare` : ""}
           </span>
@@ -383,21 +450,21 @@ function PinnwandWidget({ size }: { size: WidgetSize }) {
 export function Widget({ id, size }: { id: HomeBlockId; size: WidgetSize }) {
   switch (id) {
     case "spinnerei":
-      return <SpinnereiWidget />;
+      return <SpinnereiWidget size={size} />;
     case "kaffee":
-      return <KaffeeWidget />;
+      return <KaffeeWidget size={size} />;
     case "termin":
       return <TerminWidget size={size} />;
     case "aktivitaet":
       return <AktivitaetWidget size={size} />;
     case "sauna":
-      return <SaunaWidget />;
+      return <SaunaWidget size={size} />;
     case "kochen":
       return <KochenWidget size={size} />;
     case "aufgaben":
-      return <AufgabenWidget />;
+      return <AufgabenWidget size={size} />;
     case "putzen":
-      return <PutzenWidget />;
+      return <PutzenWidget size={size} />;
     case "pinnwand":
       return <PinnwandWidget size={size} />;
     default:
