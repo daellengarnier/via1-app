@@ -73,8 +73,8 @@ export function Card({
   children,
   className = "",
   art,
-  artSize = 96,
-  artClass = "-bottom-3 -right-3",
+  artSize = 72,
+  artClass = "bottom-0.5 right-0.5",
   loop = false,
 }: {
   href?: string;
@@ -171,10 +171,10 @@ function SpinnereiWidget({ size }: { size: WidgetSize }) {
     return (
       <>
         <button type="button" onClick={() => setOpen(true)} className={btn}>
-          <Card className="flex h-[132px] flex-col gap-1" art="/clay/spinnerei.webp" artSize={80}>
+          <Card className="flex h-[132px] flex-col gap-1" art="/clay/spinnerei.webp" artSize={68}>
             <Label color="text-clay-brick">Spinnerei</Label>
             <span className={`${Big} line-clamp-2 text-[18px]`}>{ev ? ev.title : "Kein Anlass"}</span>
-            {ev && <span className="relative text-[12px] font-bold text-clay-muted">{date}</span>}
+            {ev && <span className="relative max-w-[62%] text-[12px] font-bold leading-snug text-clay-muted">{date}</span>}
           </Card>
         </button>
         {sheet}
@@ -184,7 +184,7 @@ function SpinnereiWidget({ size }: { size: WidgetSize }) {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={btn}>
-        <Card className="flex h-[104px] flex-col justify-center gap-0.5 pl-[104px]" art="/clay/spinnerei.webp" artSize={108} artClass="-left-2 -top-1">
+        <Card className="flex h-[104px] flex-col justify-center gap-0.5 pl-[104px]" art="/clay/spinnerei.webp" artSize={108} artClass="left-0 top-0.5">
           <Label color="text-clay-brick">Nächster Anlass · Spinnerei</Label>
           <span className={`${Big} line-clamp-1 text-[23px]`}>{ev ? ev.title : "Kein Anlass geplant"}</span>
           {ev && (
@@ -217,13 +217,13 @@ function KaffeeWidget({ size }: { size: WidgetSize }) {
       href="/kaffee"
       className={`flex flex-col gap-1 ${size === "l" ? "h-[104px] pr-[100px]" : "h-[132px]"}`}
       art="/clay/coffee.webp"
-      artSize={size === "l" ? 100 : 96}
-      artClass={size === "l" ? "-right-2 -top-1" : "-bottom-4 -right-2"}
+      artSize={size === "l" ? 96 : 76}
+      artClass={size === "l" ? "right-0.5 top-0.5" : "bottom-0.5 right-0.5"}
       loop
     >
       <Label>In der Mühle</Label>
       <span className={`${Big} line-clamp-1 text-[18px]`}>{k.name}</span>
-      <span className="relative line-clamp-1 text-[12.5px] font-bold leading-snug text-clay-muted">
+      <span className={`relative line-clamp-1 text-[12.5px] font-bold leading-snug text-clay-muted ${size === "s" ? "max-w-[62%]" : ""}`}>
         {sub || (state.changedBy ? `von ${state.changedBy}` : "Sorte eintragen")}
       </span>
       {notes.length > 0 && (
@@ -260,7 +260,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
   const art = "/clay/calendar.webp";
   if (!next) {
     return (
-      <Card href="/termine" className={`flex flex-col gap-1 ${size === "s" ? H_S : H_L}`} art={art} artSize={72} loop>
+      <Card href="/termine" className={`flex flex-col gap-1 ${size === "s" ? H_S : H_L}`} art={art} artSize={64} loop>
         <Label>Termine</Label>
         <Empty>Nichts geplant</Empty>
       </Card>
@@ -270,7 +270,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
   const wd = d.toLocaleDateString("de-CH", { weekday: "short" }).replace(".", "");
   if (size === "s") {
     return (
-      <Card href="/termine" className="flex h-[132px] flex-col gap-1" art={art} artSize={72} loop>
+      <Card href="/termine" className="flex h-[132px] flex-col gap-1" art={art} artSize={64} loop>
         <Label>
           {wd} {d.getDate()}. · {next.time}
         </Label>
@@ -279,7 +279,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
     );
   }
   return (
-    <Card href="/termine" className="flex h-[104px] items-center gap-3.5 pr-[84px]" art={art} artSize={84} artClass="-right-2 -top-1" loop>
+    <Card href="/termine" className="flex h-[104px] items-center gap-3.5 pr-[84px]" art={art} artSize={84} artClass="right-0.5 top-0.5" loop>
       <span className="clay-pill relative flex h-[56px] w-[52px] shrink-0 flex-col items-center justify-center rounded-[16px] bg-clay-raised">
         <span className="text-[11px] font-extrabold uppercase text-clay-coral">{wd}</span>
         <span className="font-fraunces text-[22px] font-bold leading-none">{d.getDate()}</span>
@@ -316,8 +316,8 @@ function AktivitaetWidget({ size }: { size: WidgetSize }) {
       href="/aktivitaeten"
       className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] pr-[88px]"}`}
       art="/clay/activity.webp"
-      artSize={size === "s" ? 76 : 88}
-      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-2 top-1"}
+      artSize={size === "s" ? 66 : 88}
+      artClass={size === "s" ? "bottom-0.5 right-0.5" : "right-0.5 top-1"}
     >
       <Label>Aktivität</Label>
       {next ? (
@@ -377,8 +377,8 @@ function SaunaWidget({ size }: { size: WidgetSize }) {
       href="/sauna"
       className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] pr-[96px]"}`}
       art="/clay/sauna.webp"
-      artSize={96}
-      artClass={size === "s" ? "-bottom-4 -right-3" : "-right-2 -top-1"}
+      artSize={size === "s" ? 76 : 92}
+      artClass={size === "s" ? "bottom-0.5 right-0.5" : "right-0.5 top-0.5"}
       loop={heating !== null || (temp !== null && temp >= 40)}
     >
       <Label>Sauna</Label>
@@ -434,13 +434,17 @@ function KochenWidget({ size }: { size: WidgetSize }) {
       href={href}
       className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] justify-center pr-[88px]"}`}
       art="/clay/pot.webp"
-      artSize={size === "s" ? 80 : 88}
-      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
+      artSize={size === "s" ? 68 : 88}
+      artClass={size === "s" ? "bottom-0.5 right-0.5" : "right-0.5 top-0.5"}
       loop
     >
       <Label>Kochplan heute</Label>
       <span className={`${Big} line-clamp-2 text-[19px]`}>{main}</span>
-      {sub && <span className="relative truncate text-[12.5px] font-bold text-clay-muted">{sub}</span>}
+      {sub && (
+        <span className={`relative truncate text-[12.5px] font-bold text-clay-muted ${size === "s" ? "max-w-[62%]" : ""}`}>
+          {sub}
+        </span>
+      )}
     </Card>
   );
 }
@@ -480,12 +484,16 @@ function EinkaufWidget({ size }: { size: WidgetSize }) {
       href={href}
       className={`flex flex-col gap-1 ${size === "s" ? "h-[132px] pr-3" : "h-[104px] justify-center pr-[88px]"}`}
       art="/clay/einkauf.webp"
-      artSize={size === "s" ? 72 : 84}
-      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
+      artSize={size === "s" ? 64 : 84}
+      artClass={size === "s" ? "bottom-0.5 right-0.5" : "right-0.5 top-0.5"}
     >
       <Label>Einkaufsliste</Label>
       <span className={`${Big} line-clamp-2 text-[17px]`}>{main}</span>
-      {sub && <span className="relative truncate text-[12.5px] font-bold text-clay-muted">{sub}</span>}
+      {sub && (
+        <span className={`relative truncate text-[12.5px] font-bold text-clay-muted ${size === "s" ? "max-w-[62%]" : ""}`}>
+          {sub}
+        </span>
+      )}
     </Card>
   );
 }
@@ -535,7 +543,7 @@ function EinkaufListe({ data, onChange }: { data: EinkaufData; onChange: () => v
   }
 
   return (
-    <Card className="flex flex-col gap-2" art="/clay/einkauf.webp" artSize={64} artClass="-right-1 -top-2">
+    <Card className="flex flex-col gap-2" art="/clay/einkauf.webp" artSize={64} artClass="right-0.5 top-0.5">
       <Link href={`/meine-wg/${wg.slug}/einkauf`} className="relative flex flex-col pr-[64px]">
         <Label>Einkaufsliste</Label>
         <span className="text-[12.5px] font-bold text-clay-muted">
@@ -629,7 +637,7 @@ function AufgabenWidget({ size }: { size: WidgetSize }) {
   if (size === "l" && meine.length > 0) {
     const shown = meine.slice(0, 5);
     return (
-      <Card className="flex flex-col gap-2" art="/clay/tasks.webp" artSize={64} artClass="-right-1 -top-2">
+      <Card className="flex flex-col gap-2" art="/clay/tasks.webp" artSize={64} artClass="right-0.5 top-0.5">
         <Link href="/aufgaben" className="relative flex flex-col pr-[64px]">
           <Label>Deine Aufgaben</Label>
           <span className="text-[12.5px] font-bold text-clay-muted">
@@ -665,15 +673,16 @@ function AufgabenWidget({ size }: { size: WidgetSize }) {
       href="/aufgaben"
       className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] pr-[88px]"}`}
       art="/clay/tasks.webp"
-      artSize={size === "s" ? 76 : 84}
-      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
+      artSize={size === "s" ? 66 : 84}
+      artClass={size === "s" ? "bottom-0.5 right-0.5" : "right-0.5 top-0.5"}
     >
       <Label>Aufgaben</Label>
       <span className="relative font-fraunces text-[30px] font-extrabold leading-none">
         {meine.length > 0 ? meine.length : offen.length}
       </span>
       <span className="relative text-[12.5px] font-bold text-clay-muted">
-        {meine.length > 0 ? `für dich · ${offen.length} im Haus` : "offen im Haus"}
+        {meine.length > 0 ? "für dich" : "offen im Haus"}
+        {meine.length > 0 && <span className="block font-semibold">{`${offen.length} im Haus`}</span>}
       </span>
     </Card>
   );
@@ -690,8 +699,8 @@ function PutzenWidget({ size }: { size: WidgetSize }) {
       className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] pr-[88px]"}`}
       art="/clay/clean.webp"
       loop
-      artSize={size === "s" ? 76 : 84}
-      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
+      artSize={size === "s" ? 66 : 84}
+      artClass={size === "s" ? "bottom-0.5 right-0.5" : "right-0.5 top-0.5"}
     >
       <Label>Putzen ist dran</Label>
       <span className={`${Big} line-clamp-2 text-[19px]`}>{current ?? "–"}</span>
@@ -717,8 +726,8 @@ function PinnwandWidget({ size }: { size: WidgetSize }) {
       href="/pinnwand"
       className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] pr-[88px]"}`}
       art="/clay/board.webp"
-      artSize={size === "s" ? 72 : 84}
-      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
+      artSize={size === "s" ? 64 : 84}
+      artClass={size === "s" ? "bottom-0.5 right-0.5" : "right-0.5 top-0.5"}
     >
       <span className="relative flex items-center justify-between">
         <Label>Pinnwand</Label>
@@ -819,8 +828,8 @@ function InfoWidget({
       href={href}
       className={`flex flex-col gap-1 ${size === "s" ? H_S : `${H_L} justify-center pr-[88px]`}`}
       art={art}
-      artSize={size === "s" ? 76 : 84}
-      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 top-1"}
+      artSize={size === "s" ? 66 : 84}
+      artClass={size === "s" ? "bottom-0.5 right-0.5" : "right-0.5 top-1"}
     >
       <Label>{label}</Label>
       {big ? (
@@ -828,7 +837,11 @@ function InfoWidget({
       ) : (
         <span className={`${Big} line-clamp-2 text-[18px] ${size === "s" ? "max-w-[78%]" : ""}`}>{main}</span>
       )}
-      {sub && <span className="relative truncate text-[12.5px] font-bold text-clay-muted">{sub}</span>}
+      {sub && (
+        <span className={`relative truncate text-[12.5px] font-bold text-clay-muted ${size === "s" ? "max-w-[62%]" : ""}`}>
+          {sub}
+        </span>
+      )}
     </Card>
   );
 }
