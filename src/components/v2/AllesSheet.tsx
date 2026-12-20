@@ -54,7 +54,10 @@ const GROUPS: { title: string; color: string; items: Item[] }[] = [
   {
     title: "MEINE WG",
     color: "text-clay-lilac",
-    items: [{ label: "Meine WG", href: "/meine-wg", icon: "pot", widget: "kochen" }],
+    items: [
+      { label: "Meine WG", href: "/meine-wg", icon: "pot", widget: "kochen" },
+      { label: "Einkaufsliste", href: "/meine-wg?zu=einkauf", icon: "einkauf", widget: "einkauf" },
+    ],
   },
   {
     title: "BEZAHLEN (TWINT)",

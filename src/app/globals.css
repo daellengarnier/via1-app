@@ -1476,3 +1476,5 @@ html[data-design="clay"] button[class*="bg-green-500 "] {
 /* WG-Seiten: Titel mit Punkt wie ueberall */
 html[data-design="clay"] h1.font-display.text-4xl { font-size: 30px !important; line-height: 1.1; }
 html[data-design="clay"] h1.font-display.text-4xl::after { content: "."; color: #e2735a; }
+/* Eingabefelder in schmalen Karten duerfen schrumpfen (WG-Uebersicht) */
+html[data-design="clay"] input.flex-1 { min-width: 0; }

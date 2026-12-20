@@ -11,7 +11,7 @@ import { WgBackground } from "@/components/WgBackground";
 export default async function MeineWgIndexPage({
   searchParams,
 }: {
-  searchParams?: { all?: string; select?: string };
+  searchParams?: { all?: string; select?: string; zu?: string };
 }) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) redirect("/login");
@@ -31,7 +31,9 @@ export default async function MeineWgIndexPage({
 
   const forceList = !!(searchParams?.all || searchParams?.select);
   if (defaultWg && !forceList) {
-    redirect(`/meine-wg/${wgSlug(defaultWg.name)}`);
+    // ?zu=einkauf: direkt zur Einkaufsliste (Kachel in "Alles").
+    const sub = searchParams?.zu === "einkauf" ? "/einkauf" : "";
+    redirect(`/meine-wg/${wgSlug(defaultWg.name)}${sub}`);
   }
 
   const allWgs = await prisma.wg.findMany({

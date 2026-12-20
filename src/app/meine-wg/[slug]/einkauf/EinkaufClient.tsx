@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { WgPageHeader } from "@/components/WgPageHeader";
+import { HomeWidgetToggle } from "@/components/v2/HomeWidgetToggle";
 
 interface Person {
   id: string;
@@ -135,6 +136,7 @@ export function EinkaufClient({ slug, wgName, meId }: Props) {
         title="🛒 Einkauf"
       />
       <div className="h-4" />
+      <HomeWidgetToggle id="einkauf" />
 
       <form onSubmit={add} className="mb-4 flex gap-2">
         <input

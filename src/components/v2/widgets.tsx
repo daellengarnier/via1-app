@@ -444,6 +444,47 @@ function KochenWidget({ size }: { size: WidgetSize }) {
   );
 }
 
+// --- Einkaufsliste der WG -------------------------------------------------
+
+interface EinkaufData {
+  wg: { name: string; slug: string } | null;
+  unlocked?: boolean;
+  open?: number;
+  items?: { id: string; text: string }[];
+}
+
+function EinkaufWidget({ size }: { size: WidgetSize }) {
+  const data = useJson<EinkaufData | null>("/api/home/wg-einkauf", null);
+  const wg = data?.wg ?? null;
+  const href = wg ? `/meine-wg/${wg.slug}/einkauf` : "/meine-wg";
+  const items = data?.items ?? [];
+  const open = data?.open ?? 0;
+  let main = "…";
+  let sub = "";
+  if (data && !wg) {
+    main = "Keine WG";
+  } else if (data?.unlocked === false) {
+    main = "WG entsperren";
+    sub = wg?.name ?? "";
+  } else if (data) {
+    main = open === 0 ? "Alles da" : items.slice(0, size === "s" ? 2 : 3).map((i) => i.text).join(", ");
+    sub = open === 0 ? "Nichts auf der Liste" : `${open} ${open === 1 ? "Sache" : "Sachen"} offen`;
+  }
+  return (
+    <Card
+      href={href}
+      className={`flex flex-col gap-1 ${size === "s" ? "h-[132px] pr-3" : "h-[104px] justify-center pr-[88px]"}`}
+      art="/clay/einkauf.webp"
+      artSize={size === "s" ? 72 : 84}
+      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
+    >
+      <Label>Einkaufsliste</Label>
+      <span className={`${Big} line-clamp-2 text-[17px]`}>{main}</span>
+      {sub && <span className="relative truncate text-[12.5px] font-bold text-clay-muted">{sub}</span>}
+    </Card>
+  );
+}
+
 // --- Aufgaben -------------------------------------------------------------
 
 function AufgabenWidget({ size }: { size: WidgetSize }) {
@@ -704,6 +745,8 @@ export function Widget({ id, size }: { id: HomeBlockId; size: WidgetSize }) {
       return <FlohmiWidget size={size} />;
     case "hausbuch":
       return <InfoWidget size={size} href="/hausbuch" label="Hausbuch" main="Nachschlagen" sub="Regeln, Anleitungen" art="/clay/hausbuch.webp" />;
+    case "einkauf":
+      return <EinkaufWidget size={size} />;
     case "protokolle":
       return <ProtokolleWidget size={size} />;
     case "bewohnende":
@@ -734,6 +777,7 @@ export const WIDGET_LABELS: Partial<Record<HomeBlockId, string>> = {
   flohmi: "Flohmi",
   hausbuch: "Hausbuch",
   protokolle: "Sitzungsprotokolle",
+  einkauf: "Einkaufsliste",
   bewohnende: "Bewohnende",
   bilder: "Bilder",
   modell: "3D-Modell",
@@ -756,6 +800,7 @@ export const WIDGET_ICONS: Partial<Record<HomeBlockId, string>> = {
   flohmi: "flohmi",
   hausbuch: "hausbuch",
   protokolle: "protokolle",
+  einkauf: "einkauf",
   bewohnende: "bewohnende",
   bilder: "bilder",
   modell: "bewohnende",
