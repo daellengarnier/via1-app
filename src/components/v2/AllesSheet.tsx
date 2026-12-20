@@ -55,8 +55,12 @@ const GROUPS: { title: string; color: string; items: Item[] }[] = [
     title: "MEINE WG",
     color: "text-clay-lilac",
     items: [
-      { label: "Meine WG", href: "/meine-wg", icon: "pot", widget: "kochen" },
+      { label: "Übersicht", href: "/meine-wg", icon: "wg" },
+      { label: "Kochplan", href: "/meine-wg?zu=kochplan", icon: "pot", widget: "kochen" },
       { label: "Einkaufsliste", href: "/meine-wg?zu=einkauf", icon: "einkauf", widget: "einkauf" },
+      { label: "Ämtli", href: "/meine-wg?zu=aemtli", icon: "aemtli" },
+      { label: "Hafermilch", href: "/meine-wg?zu=hafermilch", icon: "milch" },
+      { label: "Doodle", href: "/meine-wg?zu=doodle", icon: "doodle" },
     ],
   },
   {

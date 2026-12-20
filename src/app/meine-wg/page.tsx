@@ -31,8 +31,10 @@ export default async function MeineWgIndexPage({
 
   const forceList = !!(searchParams?.all || searchParams?.select);
   if (defaultWg && !forceList) {
-    // ?zu=einkauf: direkt zur Einkaufsliste (Kachel in "Alles").
-    const sub = searchParams?.zu === "einkauf" ? "/einkauf" : "";
+    // ?zu=<bereich>: direkt in einen Bereich der WG (Kacheln in "Alles").
+    const ziele = ["kochplan", "einkauf", "aemtli", "hafermilch", "doodle"];
+    const zu = searchParams?.zu ?? "";
+    const sub = ziele.includes(zu) ? `/${zu}` : "";
     redirect(`/meine-wg/${wgSlug(defaultWg.name)}${sub}`);
   }
 
