@@ -46,6 +46,7 @@ const GROUPS: { title: string; color: string; items: Item[] }[] = [
       { label: "Gäste", href: "/gaesti", icon: "gaesti", widget: "gaesti" },
       { label: "Schäden", href: "/schaeden", icon: "schaeden", widget: "schaeden" },
       { label: "Hausbuch", href: "/hausbuch", icon: "hausbuch", widget: "hausbuch" },
+      { label: "Protokolle", href: "/hausbuch/sitzungsprotokolle", icon: "hausbuch", widget: "protokolle" },
       { label: "Bewohnende", href: "/bewohnende", icon: "bewohnende", widget: "bewohnende" },
       { label: "Flohmi", href: "/flohmi", icon: "flohmi", widget: "flohmi" },
     ],

@@ -6,11 +6,14 @@ import { notify } from "@/lib/notify";
 
 // GET /api/sitzungsprotokolle — alle Protokolle, neueste zuerst.
 // Liefert OHNE pdfData (sonst riesige Antwort) — Download separat.
-export async function GET() {
+// Mit ?sitzungen=1 zusaetzlich alle vergangenen Sitzungen, zu denen noch
+// kein PDF abgelegt ist: { protokolle, ohneProtokoll }.
+export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
+  const mitSitzungen = new URL(req.url).searchParams.get("sitzungen") === "1";
 
   const list = await prisma.sitzungsprotokoll.findMany({
     orderBy: { date: "desc" },
@@ -25,17 +28,46 @@ export async function GET() {
     },
   });
 
-  return NextResponse.json(
-    list.map((p) => ({
-      id: p.id,
-      title: p.title,
-      date: p.date.toISOString(),
-      wgName: p.wgName,
-      terminId: p.terminId,
-      createdAt: p.createdAt.toISOString(),
-      createdBy: p.createdBy,
-    }))
-  );
+  const protokolle = list.map((p) => ({
+    id: p.id,
+    title: p.title,
+    date: p.date.toISOString(),
+    wgName: p.wgName,
+    terminId: p.terminId,
+    createdAt: p.createdAt.toISOString(),
+    createdBy: p.createdBy,
+  }));
+  if (!mitSitzungen) return NextResponse.json(protokolle);
+
+  // Vergangene oder archivierte Sitzungen ohne abgelegtes PDF. Nur
+  // Sitzungen, die alle sehen duerfen.
+  const sitzungen = await prisma.termin.findMany({
+    where: {
+      type: "SITZUNG",
+      audienceType: "ALL",
+      protokolle: { none: {} },
+      OR: [{ archivedAt: { not: null } }, { date: { lt: new Date() } }],
+    },
+    orderBy: { date: "desc" },
+    select: {
+      id: true,
+      title: true,
+      date: true,
+      archivedAt: true,
+      responsibleWg: { select: { name: true } },
+      _count: { select: { traktanden: true } },
+    },
+  });
+  return NextResponse.json({
+    protokolle,
+    ohneProtokoll: sitzungen.map((t) => ({
+      terminId: t.id,
+      title: t.title,
+      date: (t.date ?? t.archivedAt ?? new Date()).toISOString(),
+      wgName: t.responsibleWg?.name ?? null,
+      traktanden: t._count.traktanden,
+    })),
+  });
 }
 
 interface CreateBody {

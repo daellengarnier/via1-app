@@ -15,7 +15,7 @@ export async function GET() {
   }
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const [damagesOpen, flohmi, booking] = await Promise.all([
+  const [damagesOpen, flohmi, booking, protokollCount, protokollLatest] = await Promise.all([
     prisma.roomDamage.count({ where: { status: { not: "erledigt" } } }),
     prisma.flohmiInserat.count({ where: { takenAt: null } }),
     prisma.booking.findFirst({
@@ -23,10 +23,16 @@ export async function GET() {
       orderBy: { fromDate: "asc" },
       select: { guest: true, fromDate: true, toDate: true },
     }),
+    prisma.sitzungsprotokoll.count(),
+    prisma.sitzungsprotokoll.findFirst({ orderBy: { date: "desc" }, select: { title: true, date: true } }),
   ]);
   return NextResponse.json({
     damagesOpen,
     flohmi,
+    protokolle: {
+      count: protokollCount,
+      latest: protokollLatest ? { title: protokollLatest.title, date: protokollLatest.date.toISOString() } : null,
+    },
     booking: booking
       ? { guest: booking.guest, from: booking.fromDate.toISOString(), to: booking.toDate.toISOString() }
       : null,

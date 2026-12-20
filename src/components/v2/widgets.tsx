@@ -531,6 +531,7 @@ interface HomeSummary {
   damagesOpen: number;
   flohmi: number;
   booking: { guest: string; from: string; to: string } | null;
+  protokolle?: { count: number; latest: { title: string; date: string } | null };
 }
 
 // Ein Request fuer alle drei Widgets, auch wenn mehrere sichtbar sind.
@@ -560,6 +561,25 @@ function useSummary(): HomeSummary | null {
 
 function dayMonth(iso: string): string {
   return new Date(iso).toLocaleDateString("de-CH", { day: "numeric", month: "numeric", timeZone: ZH });
+}
+
+function ProtokolleWidget({ size }: { size: WidgetSize }) {
+  const sum = useSummary();
+  const p = sum?.protokolle;
+  const latest = p?.latest;
+  const when = latest
+    ? new Date(latest.date).toLocaleDateString("de-CH", { day: "numeric", month: "short", year: "numeric" })
+    : null;
+  return (
+    <InfoWidget
+      size={size}
+      href="/hausbuch/sitzungsprotokolle"
+      label="Sitzungsprotokolle"
+      main={latest ? latest.title : p ? "Noch keine" : "…"}
+      sub={latest && when ? when : "Alle Sitzungen an einem Ort"}
+      art="/clay/hausbuch.webp"
+    />
+  );
 }
 
 function InfoWidget({
@@ -684,6 +704,8 @@ export function Widget({ id, size }: { id: HomeBlockId; size: WidgetSize }) {
       return <FlohmiWidget size={size} />;
     case "hausbuch":
       return <InfoWidget size={size} href="/hausbuch" label="Hausbuch" main="Nachschlagen" sub="Regeln, Anleitungen" art="/clay/hausbuch.webp" />;
+    case "protokolle":
+      return <ProtokolleWidget size={size} />;
     case "bewohnende":
       return <InfoWidget size={size} href="/bewohnende" label="Bewohnende" main="Wer wohnt wo" sub="WGs und Zimmer" art="/clay/bewohnende.webp" />;
     case "bilder":
@@ -711,6 +733,7 @@ export const WIDGET_LABELS: Partial<Record<HomeBlockId, string>> = {
   schaeden: "Schäden",
   flohmi: "Flohmi",
   hausbuch: "Hausbuch",
+  protokolle: "Sitzungsprotokolle",
   bewohnende: "Bewohnende",
   bilder: "Bilder",
   modell: "3D-Modell",
@@ -732,6 +755,7 @@ export const WIDGET_ICONS: Partial<Record<HomeBlockId, string>> = {
   schaeden: "schaeden",
   flohmi: "flohmi",
   hausbuch: "hausbuch",
+  protokolle: "hausbuch",
   bewohnende: "bewohnende",
   bilder: "bilder",
   modell: "bewohnende",

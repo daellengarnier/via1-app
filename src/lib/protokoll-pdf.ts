@@ -1,6 +1,6 @@
 import type { jsPDF } from "jspdf";
 
-// Sitzungsprotokoll als PDF (Speisekarten-Look, Mesa-Redonda-Style).
+// Sitzungsprotokoll als PDF: schlicht, schwarz auf weiss, druckfreundlich.
 // Ausgelagert aus src/app/termine/[id]/page.tsx, damit Termin-Seite und
 // Protokoll-Modus (src/app/termine/[id]/protokoll) dasselbe PDF bauen.
 // Reine Funktion ohne Side-Effects: der Caller entscheidet, ob er
@@ -88,30 +88,26 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
   const contentWidth = pageWidth - marginX * 2;
   let y = 22;
 
+  // Nur Schwarz und Grautoene. Die Namen sind Rollen, keine Farben.
+  const INK: RGB = [0, 0, 0];
+  const GREY: RGB = [95, 95, 95];
+  const LINE: RGB = [170, 170, 170];
   const C = {
-    cream: [244, 232, 197] as RGB,
-    teal: [13, 58, 62] as RGB,
-    burnt: [216, 90, 31] as RGB,
-    mustard: [214, 168, 50] as RGB,
-    olive: [122, 136, 66] as RGB,
-    lightTeal: [58, 142, 139] as RGB,
-    rust: [194, 74, 69] as RGB,
-    softBlue: [90, 143, 176] as RGB,
-    muted: [120, 100, 78] as RGB,
+    cream: [255, 255, 255] as RGB,
+    teal: INK,
+    burnt: INK,
+    olive: GREY,
+    muted: GREY,
   };
-  const dotColors: readonly RGB[] = [C.burnt, C.mustard, C.olive, C.teal, C.lightTeal, C.softBlue, C.rust];
 
-  const paintBackground = () => {
-    doc.setFillColor(...C.cream);
-    doc.rect(0, 0, pageWidth, pageHeight, "F");
-  };
-  paintBackground();
+  // Weisses Papier: kein Hintergrund.
+  const paintBackground = () => {};
 
-  const drawBox = (xPos: number, yPos: number, w: number, h: number) => {
-    doc.setFillColor(...C.cream);
-    doc.setDrawColor(...C.teal);
-    doc.setLineWidth(1.0);
-    doc.roundedRect(xPos, yPos, w, h, 3, 3, "FD");
+  // Kein Kasten: nur eine feine Linie oben als Trenner.
+  const drawBox = (xPos: number, yPos: number, w: number, _h: number) => {
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.2);
+    doc.line(xPos, yPos, xPos + w, yPos);
   };
 
   const addPageIfNeeded = (need: number) => {
@@ -124,47 +120,42 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
 
   const sectionHeader = (label: string) => {
     addPageIfNeeded(14);
-    doc.setFont("times", "bold");
-    doc.setFontSize(14);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
     doc.setTextColor(...C.burnt);
-    doc.text(label, marginX, y + 2);
-    const textW = doc.getTextWidth(label);
-    doc.setDrawColor(...C.teal);
-    doc.setLineWidth(0.3);
-    doc.line(marginX + textW + 4, y + 1, pageWidth - marginX, y + 1);
-    y += 9;
+    doc.text(label.toUpperCase(), marginX, y + 2);
+    doc.setDrawColor(...INK);
+    doc.setLineWidth(0.5);
+    doc.line(marginX, y + 4.5, pageWidth - marginX, y + 4.5);
+    y += 11;
   };
 
   const names = (list: ProtokollPerson[]) => list.map((a) => a.name).join(", ");
 
   // === Kopf ===
-  doc.setFont("times", "normal");
-  doc.setFontSize(10);
-  doc.setTextColor(...C.teal);
-  doc.text("Sitzungsprotokoll", pageWidth / 2, y, { align: "center" });
-  y += 8;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.setTextColor(...GREY);
+  doc.text("SITZUNGSPROTOKOLL", marginX, y);
+  doc.text("Via 1", pageWidth - marginX, y, { align: "right" });
+  y += 9;
 
-  doc.setFont("times", "bold");
-  doc.setFontSize(24);
-  doc.setTextColor(...C.burnt);
-  const titleLines: string[] = doc.splitTextToSize(input.title, contentWidth - 10);
-  titleLines.forEach((line, i) => doc.text(line, pageWidth / 2, y + i * 9, { align: "center" }));
-  y += titleLines.length * 9 + 1;
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(20);
+  doc.setTextColor(...INK);
+  const titleLines: string[] = doc.splitTextToSize(input.title, contentWidth);
+  titleLines.forEach((line, i) => doc.text(line, marginX, y + i * 8));
+  y += titleLines.length * 8;
 
-  doc.setFont("times", "italic");
+  doc.setFont("helvetica", "normal");
   doc.setFontSize(11);
-  doc.setTextColor(...C.teal);
-  doc.text(
-    `${formatProtokollDate(input.date)}${input.time ? `, ${input.time}` : ""}`,
-    pageWidth / 2,
-    y,
-    { align: "center" }
-  );
-  y += 4;
-  doc.setDrawColor(...C.teal);
-  doc.setLineWidth(0.4);
-  doc.line(marginX + 30, y + 4, pageWidth - marginX - 30, y + 4);
-  y += 10;
+  doc.setTextColor(...GREY);
+  doc.text(`${formatProtokollDate(input.date)}${input.time ? `, ${input.time}` : ""}`, marginX, y);
+  y += 5;
+  doc.setDrawColor(...INK);
+  doc.setLineWidth(0.8);
+  doc.line(marginX, y, pageWidth - marginX, y);
+  y += 6;
 
   // === Sitzungsdetails ===
   const metaRows: [string, string][] = [];
@@ -190,25 +181,20 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
   metaHeight += metaPad;
 
   addPageIfNeeded(metaHeight + 4);
-  drawBox(marginX, y, contentWidth, metaHeight);
-  const metaTop = y + metaPad;
-  doc.setFont("times", "bold");
-  doc.setFontSize(12);
-  doc.setTextColor(...C.burnt);
-  doc.text("Sitzungsdetails", marginX + 5, metaTop + 2.5);
-  let metaY = metaTop + 9;
+  const metaTop = y - metaPad;
+  let metaY = metaTop + 3;
   doc.setFontSize(10);
   for (const [label, value] of metaRows) {
-    doc.setFont("times", "italic");
+    doc.setFont("helvetica", "normal");
     doc.setTextColor(...C.olive);
-    doc.text(label, marginX + 5, metaY + 4);
-    doc.setFont("times", "bold");
+    doc.text(label, marginX, metaY + 4);
+    doc.setFont("helvetica", "normal");
     doc.setTextColor(...C.teal);
     const valueLines: string[] = doc.splitTextToSize(value, contentWidth - 65);
-    doc.text(valueLines, marginX + 60, metaY + 4);
+    doc.text(valueLines, marginX + 45, metaY + 4);
     metaY += Math.max(6, valueLines.length * 5);
   }
-  y += metaHeight + 6;
+  y += metaHeight - metaPad - 2;
 
   // === Rueckblick auf fruehere Pendenzen ===
   const erledigt = input.erledigt ?? [];
@@ -218,19 +204,19 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
     const block = (label: string, items: ProtokollRueckblickItem[], done: boolean) => {
       if (items.length === 0) return;
       addPageIfNeeded(10);
-      doc.setFont("times", "bold");
+      doc.setFont("helvetica", "bold");
       doc.setFontSize(10);
       doc.setTextColor(...C.olive);
       doc.text(label.toUpperCase(), marginX + 2, y + 1);
       y += 6;
       for (const it of items) {
-        doc.setFont("times", "bold");
+        doc.setFont("helvetica", "bold");
         doc.setFontSize(10.5);
         const tLines: string[] = doc.splitTextToSize(it.title, contentWidth - 12);
         const who = done
           ? `erledigt${it.completedBy ? ` von ${it.completedBy.name}` : ""}${it.completionNote ? `: ${it.completionNote}` : ""}`
           : `verantwortlich: ${names(it.assignees) || "noch nicht zugewiesen"}`;
-        doc.setFont("times", "italic");
+        doc.setFont("helvetica", "normal");
         doc.setFontSize(9);
         const wLines: string[] = doc.splitTextToSize(who, contentWidth - 12);
         addPageIfNeeded(tLines.length * 4.5 + wLines.length * 4 + 3);
@@ -243,12 +229,12 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
           doc.line(marginX + 3.4, y - 1.4, marginX + 4.2, y - 0.5);
           doc.line(marginX + 4.2, y - 0.5, marginX + 5.4, y - 2.4);
         }
-        doc.setFont("times", "bold");
+        doc.setFont("helvetica", "bold");
         doc.setFontSize(10.5);
         doc.setTextColor(...C.teal);
         doc.text(tLines, marginX + 8, y);
         y += tLines.length * 4.5;
-        doc.setFont("times", "italic");
+        doc.setFont("helvetica", "normal");
         doc.setFontSize(9);
         doc.setTextColor(...C.olive);
         doc.text(wLines, marginX + 8, y);
@@ -265,31 +251,31 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
   sectionHeader("Traktanden");
 
   if (input.traktanden.length === 0) {
-    doc.setFont("times", "italic");
+    doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
     doc.setTextColor(...C.muted);
-    doc.text("Keine Traktanden.", pageWidth / 2, y, { align: "center" });
+    doc.text("Keine Traktanden.", marginX, y);
     y += 8;
   }
 
   input.traktanden.forEach((t, i) => {
     const tp = input.pendenzen.filter((d) => d.sourceTraktandumId === t.id);
 
-    doc.setFont("times", "bold");
+    doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
     const tLines: string[] = doc.splitTextToSize(t.title, contentWidth - 22);
     const cleaned = notesToPlain(t.notes);
-    doc.setFont("times", "normal");
+    doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
-    const noteLines: string[] = cleaned ? doc.splitTextToSize(cleaned, contentWidth - 16) : ["keine Notizen"];
+    const noteLines: string[] = cleaned ? doc.splitTextToSize(cleaned, contentWidth - 16 - 6) : ["keine Notizen"];
 
     // Pendenzen vorbereiten (volle Titel, umgebrochen)
-    const blockW = contentWidth - 16;
+    const blockW = contentWidth - 14;
     const pRows = tp.map((p) => {
-      doc.setFont("times", "bold");
+      doc.setFont("helvetica", "bold");
       doc.setFontSize(10.5);
       const pt: string[] = doc.splitTextToSize(p.title, blockW - 14);
-      doc.setFont("times", "italic");
+      doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       const pw: string[] = doc.splitTextToSize(
         `verantwortlich: ${names(p.assignees) || "noch nicht zugewiesen"}`,
@@ -307,23 +293,21 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
     const fitsOnPage = boxHeight < pageHeight - 44;
     addPageIfNeeded(fitsOnPage ? boxHeight + 6 : headHeight + 20);
     const boxTop = y;
-    if (fitsOnPage) drawBox(marginX, y, contentWidth, boxHeight);
+    // Trennlinie zwischen Traktanden, nicht direkt unter dem Abschnittstitel.
+    if (fitsOnPage && i > 0 && y > 30) drawBox(marginX, y, contentWidth, boxHeight);
 
-    const numColor = dotColors[i % dotColors.length]!;
-    doc.setFillColor(...numColor);
-    doc.circle(marginX + 7, boxTop + 8, 3.5, "F");
-    doc.setFont("times", "bold");
-    doc.setFontSize(10);
-    doc.setTextColor(...C.cream);
-    doc.text(String(i + 1), marginX + 7, boxTop + 9.5, { align: "center" });
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(13);
+    doc.setTextColor(...INK);
+    doc.text(`${i + 1}.`, marginX + 2, boxTop + 9);
 
-    doc.setFont("times", "bold");
+    doc.setFont("helvetica", "bold");
     doc.setFontSize(13);
     doc.setTextColor(...C.burnt);
     doc.text(tLines, marginX + 14, boxTop + 9);
     let cursor = boxTop + 8 + tLines.length * 6;
     if (t.createdBy) {
-      doc.setFont("times", "italic");
+      doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.setTextColor(...C.olive);
       doc.text(`eingebracht von ${t.createdBy}`, marginX + 14, cursor);
@@ -332,19 +316,19 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
     cursor += 2;
 
     doc.setFontSize(11);
-    doc.setFont("times", cleaned ? "normal" : "italic");
+    doc.setFont("helvetica", cleaned ? "normal" : "normal");
     doc.setTextColor(...(cleaned ? C.teal : C.muted));
     if (fitsOnPage) {
-      doc.text(noteLines, marginX + 8, cursor);
+      doc.text(noteLines, marginX + 14, cursor);
       cursor += noteLines.length * 5;
     } else {
       y = cursor;
       for (const line of noteLines) {
         addPageIfNeeded(6);
-        doc.setFont("times", "normal");
+        doc.setFont("helvetica", "normal");
         doc.setFontSize(11);
         doc.setTextColor(...C.teal);
-        doc.text(line, marginX + 8, y);
+        doc.text(line, marginX + 14, y);
         y += 5;
       }
       cursor = y;
@@ -357,14 +341,10 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
         addPageIfNeeded(pendHeight + 2);
         cursor = y;
       }
-      const blockX = marginX + 8;
-      doc.setFillColor(230, 222, 178);
-      doc.setDrawColor(...C.teal);
-      doc.setLineWidth(0.5);
-      doc.roundedRect(blockX, cursor, blockW, pendHeight, 2, 2, "FD");
-      doc.setFillColor(...C.olive);
-      doc.rect(blockX + 0.5, cursor + 0.5, 2.5, pendHeight - 1, "F");
-      doc.setFont("times", "bold");
+      const blockX = marginX + 14;
+      doc.setFillColor(242, 242, 242);
+      doc.rect(blockX, cursor, blockW, pendHeight, "F");
+      doc.setFont("helvetica", "bold");
       doc.setFontSize(9);
       doc.setTextColor(...C.burnt);
       doc.text(`PENDENZEN${pRows.length > 1 ? ` (${pRows.length})` : ""}`, blockX + 6, cursor + 5);
@@ -373,12 +353,12 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
         doc.setDrawColor(...C.olive);
         doc.setLineWidth(0.4);
         doc.rect(blockX + 6, py - 2.7, 2.6, 2.6, "S");
-        doc.setFont("times", "bold");
+        doc.setFont("helvetica", "bold");
         doc.setFontSize(10.5);
         doc.setTextColor(...C.teal);
         doc.text(r.pt, blockX + 11, py);
         py += r.pt.length * 4.5;
-        doc.setFont("times", "italic");
+        doc.setFont("helvetica", "normal");
         doc.setFontSize(9);
         doc.setTextColor(...C.olive);
         doc.text(r.pw, blockX + 11, py);
@@ -407,13 +387,13 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
     for (const person of people) {
       const items = byPerson.get(person) ?? [];
       addPageIfNeeded(12);
-      doc.setFont("times", "bold");
+      doc.setFont("helvetica", "bold");
       doc.setFontSize(11);
       doc.setTextColor(...C.burnt);
       doc.text(person, marginX + 2, y);
       y += 5;
       for (const it of items) {
-        doc.setFont("times", "normal");
+        doc.setFont("helvetica", "normal");
         doc.setFontSize(10.5);
         const lines: string[] = doc.splitTextToSize(it, contentWidth - 14);
         addPageIfNeeded(lines.length * 4.5 + 2);
@@ -432,10 +412,10 @@ export async function buildProtokollPdf(input: ProtokollPdfInput): Promise<jsPDF
   const pages = doc.getNumberOfPages();
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p);
-    doc.setDrawColor(...C.teal);
-    doc.setLineWidth(0.3);
+    doc.setDrawColor(...LINE);
+    doc.setLineWidth(0.2);
     doc.line(marginX, pageHeight - 13, pageWidth - marginX, pageHeight - 13);
-    doc.setFont("times", "italic");
+    doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
     doc.setTextColor(...C.muted);
     doc.text(
