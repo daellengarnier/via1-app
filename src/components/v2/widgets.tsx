@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { useSession } from "next-auth/react";
 import { useCurrentKaffee } from "@/lib/kaffee-store";
 import { getCurrentWg, usePutzplan } from "@/lib/putzplan-store";
 import type { HomeBlockId, WidgetSize } from "@/lib/home-layout";
@@ -588,9 +589,77 @@ function EinkaufListe({ data, onChange }: { data: EinkaufData; onChange: () => v
 
 // --- Aufgaben -------------------------------------------------------------
 
+interface AufgabeKurz {
+  id: string;
+  title: string;
+  done: boolean;
+  assignees?: { id: string }[];
+  activeWorkers?: string[];
+  sourceTermin?: { title: string } | null;
+}
+
+// Zeigt zuerst, was einem selbst zugeteilt ist (oder wo man mit anpackt),
+// die Zahl fuers ganze Haus steht klein daneben. Gross: eigene Aufgaben
+// direkt abhaken.
 function AufgabenWidget({ size }: { size: WidgetSize }) {
-  const list = useJson<{ done: boolean }[]>("/api/aufgaben", []);
-  const open = list.filter((a) => !a.done).length;
+  const { data: session } = useSession();
+  const meId = session?.user?.id ?? "";
+  const meName = session?.user?.name ?? "";
+  const [reload, setReload] = useState(0);
+  const [gone, setGone] = useState<string[]>([]);
+  const list = useJson<AufgabeKurz[]>(`/api/aufgaben${reload ? `?r=${reload}` : ""}`, []);
+  const offen = list.filter((a) => !a.done && !gone.includes(a.id));
+  const meine = offen.filter(
+    (a) =>
+      (a.assignees ?? []).some((u) => u.id === meId) ||
+      (meName !== "" && (a.activeWorkers ?? []).includes(meName))
+  );
+
+  async function check(id: string) {
+    setGone((g) => [...g, id]);
+    const res = await fetch(`/api/aufgaben/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ done: true }),
+    }).catch(() => null);
+    if (!res?.ok) setGone((g) => g.filter((x) => x !== id));
+    setReload((n) => n + 1);
+  }
+
+  if (size === "l" && meine.length > 0) {
+    const shown = meine.slice(0, 5);
+    return (
+      <Card className="flex flex-col gap-2" art="/clay/tasks.webp" artSize={64} artClass="-right-1 -top-2">
+        <Link href="/aufgaben" className="relative flex flex-col pr-[64px]">
+          <Label>Deine Aufgaben</Label>
+          <span className="text-[12.5px] font-bold text-clay-muted">
+            {`${meine.length} für dich · ${offen.length} im Haus`}
+          </span>
+        </Link>
+        <ul className="relative flex flex-col">
+          {shown.map((a) => (
+            <li key={a.id} className="flex min-h-[38px] items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => check(a.id)}
+                aria-label={`${a.title} abhaken`}
+                className="h-[22px] w-[22px] shrink-0 rounded-full border-2 border-clay-muted/60 active:opacity-60"
+              />
+              <Link href={`/aufgaben/${a.id}`} className="min-w-0 flex-1 truncate text-[15px] font-semibold">
+                {a.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {meine.length > shown.length && (
+          <Link href="/aufgaben" className="relative text-[12.5px] font-bold text-clay-muted">
+            {`und ${meine.length - shown.length} weitere`}
+          </Link>
+        )}
+      </Card>
+    );
+  }
+
   return (
     <Card
       href="/aufgaben"
@@ -600,8 +669,12 @@ function AufgabenWidget({ size }: { size: WidgetSize }) {
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
     >
       <Label>Aufgaben</Label>
-      <span className="relative font-fraunces text-[30px] font-extrabold leading-none">{open}</span>
-      <span className="relative text-[12.5px] font-bold text-clay-muted">offen</span>
+      <span className="relative font-fraunces text-[30px] font-extrabold leading-none">
+        {meine.length > 0 ? meine.length : offen.length}
+      </span>
+      <span className="relative text-[12.5px] font-bold text-clay-muted">
+        {meine.length > 0 ? `für dich · ${offen.length} im Haus` : "offen im Haus"}
+      </span>
     </Card>
   );
 }

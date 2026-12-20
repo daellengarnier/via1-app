@@ -2,6 +2,7 @@
 
 import { TabIcon } from "@/components/AnimatedBackground";
 
+import Link from "next/link";
 import { Suspense, useState, useEffect, useRef, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -44,7 +45,7 @@ interface Aufgabe {
 
 // Aufgaben werden vom API geladen
 
-type Filter = "offen" | "erledigt" | "alle";
+type Filter = "meine" | "offen" | "erledigt" | "alle";
 
 function daysBetween(a: string, b: string): number {
   return Math.max(
@@ -172,7 +173,12 @@ export default function AufgabenPageWrapper() {
 function AufgabenPage() {
   const { data: session } = useSession();
   const currentUserName = session?.user?.name ?? "";
+  const currentUserId = session?.user?.id ?? "";
   const [filter, setFilter] = useState<Filter>("offen");
+  // Notiz beim Abhaken einer Pendenz (landet im Rueckblick der naechsten Sitzung)
+  const [noteFor, setNoteFor] = useState<string | null>(null);
+  const [noteText, setNoteText] = useState("");
+  const autoFilterDone = useRef(false);
   const [aufgaben, setAufgaben] = useState<Aufgabe[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -235,7 +241,21 @@ function AufgabenPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, searchParams]);
 
+  // "Meine": mir zugeteilt oder ich packe mit an.
+  const isMine = (a: Aufgabe) =>
+    a.assignees.some((u) => u.id === currentUserId) ||
+    (currentUserName !== "" && a.activeWorkers.includes(currentUserName));
+  const meineOffen = aufgaben.filter((a) => !a.done && isMine(a)).length;
+
+  // Beim ersten Laden direkt auf "Meine", wenn etwas fuer mich offen ist.
+  useEffect(() => {
+    if (loading || !currentUserId || autoFilterDone.current) return;
+    autoFilterDone.current = true;
+    if (meineOffen > 0) setFilter("meine");
+  }, [loading, currentUserId, meineOffen]);
+
   const filtered = aufgaben.filter((a) => {
+    if (filter === "meine") return !a.done && isMine(a);
     if (filter === "offen") return !a.done;
     if (filter === "erledigt") return a.done;
     return true;
@@ -262,14 +282,27 @@ function AufgabenPage() {
     setAufgaben((prev) => prev.map((a) => (a.id === updated.id ? updated : a)));
   }
 
-  async function toggleDone(id: string) {
+  // Pendenz aus einer Sitzung abhaken: zuerst nach einer kurzen Notiz
+  // fragen. Alles andere wird direkt umgeschaltet.
+  function toggleDone(id: string) {
     const current = aufgaben.find((a) => a.id === id);
     if (!current) return;
+    if (!current.done && current.sourceTermin) {
+      setNoteText("");
+      setNoteFor(id);
+      return;
+    }
+    void setDone(id, !current.done);
+  }
+
+  async function setDone(id: string, done: boolean, note?: string) {
     try {
       const res = await fetch(`/api/aufgaben/${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ done: !current.done }),
+        body: JSON.stringify(
+          note && note.trim() ? { done, completionNote: note.trim() } : { done }
+        ),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const updated = (await res.json()) as Aufgabe;
@@ -764,7 +797,7 @@ function AufgabenPage() {
 
       {/* Stats */}
       {avgDays !== null && (
-        <div className="mb-3 rounded-lg border border-yellow-500/20 bg-yellow-500/5 px-3 py-2">
+        <div className="design-classic-only mb-3 rounded-lg border border-yellow-500/20 bg-yellow-500/5 px-3 py-2">
           <div className="flex items-center justify-between">
             <div>
               <p className="font-display text-[9px] font-bold uppercase tracking-widest text-yellow-400">
@@ -785,7 +818,7 @@ function AufgabenPage() {
 
       {/* Filter */}
       <div className="mb-4 flex justify-center gap-2">
-        {(["offen", "erledigt", "alle"] as const).map((f) => (
+        {(["meine", "offen", "erledigt", "alle"] as const).map((f) => (
           <button
             key={f}
             onClick={() => setFilter(f)}
@@ -795,13 +828,145 @@ function AufgabenPage() {
                 : "border border-gray-700 text-gray-400 hover:text-white"
             }`}
           >
-            {f}
+            {f === "meine" && meineOffen > 0 ? `meine (${meineOffen})` : f}
           </button>
         ))}
       </div>
 
-      {/* Liste — 2 Spalten */}
-      <div className="grid grid-cols-2 gap-2">
+      {/* Knete: eine Spalte, eine Zeile pro Aufgabe */}
+      <div className="design-clay-only">
+        <div className="flex flex-col gap-2.5">
+          {filtered.map((a) => {
+            const mine = isMine(a);
+            const zustaendig =
+              a.assignees.length > 0
+                ? a.assignees.map((u) => u.name).join(", ")
+                : a.assignee;
+            const subDone = a.subTodos.filter((x) => x.done).length;
+            const dabei = a.activeWorkers.includes(currentUserName);
+            return (
+              <div
+                key={a.id}
+                className={`clay-card rounded-[22px] bg-clay-card px-3.5 py-3 text-clay-ink ${a.done ? "opacity-60" : ""}`}
+              >
+                <div className="flex items-start gap-3">
+                  <button
+                    type="button"
+                    onClick={() => toggleDone(a.id)}
+                    aria-label={a.done ? "Wieder öffnen" : "Abhaken"}
+                    className={`mt-0.5 flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full border-2 text-sm font-bold ${
+                      a.done
+                        ? "border-clay-coral bg-clay-coral text-clay-white"
+                        : "border-clay-muted/60"
+                    }`}
+                  >
+                    {a.done && "✓"}
+                  </button>
+                  <Link href={`/aufgaben/${a.id}`} className="min-w-0 flex-1">
+                    <span
+                      className={`block text-[16px] font-extrabold leading-snug ${a.done ? "line-through" : ""}`}
+                    >
+                      {a.title}
+                    </span>
+                    {a.description && (
+                      <span className="mt-0.5 line-clamp-2 block text-[13px] font-semibold leading-snug text-clay-muted">
+                        {a.description}
+                      </span>
+                    )}
+                    <span className="mt-1 block text-[12px] font-semibold text-clay-muted">
+                      {[
+                        a.location,
+                        `${a.createdBy}, ${new Date(a.createdAt).toLocaleDateString("de-CH", { day: "numeric", month: "short" })}`,
+                        a.subTodos.length > 0 ? `${subDone}/${a.subTodos.length} Schritte` : "",
+                        a.images.length > 0 ? `${a.images.length} ${a.images.length === 1 ? "Foto" : "Fotos"}` : "",
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => openEdit(a.id)}
+                    aria-label="Aufgabe bearbeiten"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[15px] text-clay-muted"
+                  >
+                    ✎
+                  </button>
+                </div>
+
+                {(zustaendig || a.sourceTermin) && (
+                  <div className="mt-2 flex flex-wrap gap-1.5 pl-[38px]">
+                    {zustaendig && (
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-[12px] font-extrabold ${
+                          mine && a.assignees.some((u) => u.id === currentUserId)
+                            ? "bg-clay-coral text-clay-white"
+                            : "bg-clay-deep text-clay-soft"
+                        }`}
+                      >
+                        {`für ${zustaendig}`}
+                      </span>
+                    )}
+                    {a.sourceTermin && (
+                      <Link
+                        href={`/termine/${a.sourceTermin.id}`}
+                        className="rounded-full bg-clay-deep px-2.5 py-1 text-[12px] font-extrabold text-clay-soft"
+                      >
+                        {`aus ${a.sourceTermin.title}${
+                          a.sourceTermin.date
+                            ? ` ${new Date(a.sourceTermin.date).toLocaleDateString("de-CH", { day: "numeric", month: "numeric" })}`
+                            : ""
+                        } ›`}
+                      </Link>
+                    )}
+                  </div>
+                )}
+
+                {a.done && a.completedAt && (
+                  <p className="mt-2 pl-[38px] text-[12px] font-semibold text-clay-muted">
+                    {`Erledigt${a.completedBy ? ` von ${a.completedBy}` : ""}, ${new Date(a.completedAt).toLocaleDateString("de-CH", { day: "numeric", month: "short", year: "numeric" })}`}
+                    {a.completionNote ? `: ${a.completionNote}` : ""}
+                  </p>
+                )}
+
+                {!a.done && (
+                  <div className="mt-2.5 flex items-center justify-between gap-2 pl-[38px]">
+                    <span className="min-w-0 flex-1 truncate text-[12px] font-semibold text-clay-muted">
+                      {a.activeWorkers.length > 0
+                        ? `${a.activeWorkers.join(", ")} ${a.activeWorkers.length === 1 ? "ist" : "sind"} dabei`
+                        : "Noch niemand dabei"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        dabei
+                          ? leaveWorking(a.id)
+                          : a.activeWorkers.length === 0
+                            ? startWorking(a.id)
+                            : joinWorking(a.id)
+                      }
+                      className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12.5px] font-extrabold ${
+                        dabei
+                          ? "border border-clay-muted/40 text-clay-soft"
+                          : "bg-clay-ink text-clay-raised"
+                      }`}
+                    >
+                      {dabei
+                        ? "Aussteigen"
+                        : a.activeWorkers.length === 0
+                          ? "Ich packs an"
+                          : "Mitmachen"}
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Klassisch: Liste — 2 Spalten */}
+      <div className="design-classic-only grid grid-cols-2 gap-2">
         {filtered.map((a) => {
           const isSelected = selectedId === a.id;
           return (
@@ -994,6 +1159,61 @@ function AufgabenPage() {
           );
         })}
       </div>
+
+      {avgDays !== null && (
+        <p className="design-clay-only">
+          <span className="mt-4 block text-center text-[12px] font-semibold text-clay-muted">
+            {`Im Schnitt erledigt nach ${formatDuration(Math.round(avgDays))} (aus ${completedWithTime.length} Aufgaben)`}
+          </span>
+        </p>
+      )}
+
+      {/* Notiz beim Abhaken einer Pendenz */}
+      {noteFor && (
+        <div
+          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/60 p-4 sm:items-center"
+          onClick={() => setNoteFor(null)}
+        >
+          <form
+            onClick={(e) => e.stopPropagation()}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const id = noteFor;
+              setNoteFor(null);
+              void setDone(id, true, noteText);
+            }}
+            className="w-full max-w-sm rounded-2xl border border-gray-700 bg-gray-900 p-4"
+          >
+            <p className="text-sm font-semibold text-white">Erledigt. Was wurde gemacht?</p>
+            <p className="mt-1 text-xs text-gray-400">
+              Die Notiz ist freiwillig und steht im Rückblick der nächsten Sitzung.
+            </p>
+            <textarea
+              value={noteText}
+              onChange={(e) => setNoteText(e.target.value)}
+              rows={2}
+              maxLength={500}
+              placeholder="Kurze Notiz"
+              className="mt-3 w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-white placeholder-gray-600 focus:outline-none"
+            />
+            <div className="mt-3 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setNoteFor(null)}
+                className="rounded-full border border-gray-700 px-4 py-2 text-xs font-semibold text-gray-300"
+              >
+                Abbrechen
+              </button>
+              <button
+                type="submit"
+                className="rounded-full bg-accent px-4 py-2 text-xs font-bold text-dark"
+              >
+                Abhaken
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Lightbox fuer Fotos */}
       {lightboxSrc && (
