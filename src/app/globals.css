@@ -1066,3 +1066,188 @@ html[data-design="clay"] .rounded-full.bg-white:not([class*="bg-white/"]) { back
 .house-light-on { opacity: 1; animation: house-flicker 0.5s ease-out; }
 @keyframes house-flicker { 0% { opacity: 0; } 30% { opacity: 0.9; } 45% { opacity: 0.35; } 100% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .house-light, .house-light-on { transition: none; animation: none; } }
+
+/* ── Knete: Unterseiten aus einem Guss mit dem Start ───────────── */
+html[data-design="clay"] .clay-page-head {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 4px 0;
+}
+.clay-page-head img { width: 88px; height: 88px; flex-shrink: 0; object-fit: contain; }
+.clay-page-eyebrow {
+  font-family: "Nunito", system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a07a55;
+}
+.clay-page-title {
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: #3b2a1e;
+  overflow-wrap: anywhere;
+}
+.clay-page-title span { color: #e2735a; }
+html[data-design="clay"] .wave-divider { display: none; }
+
+/* Knoepfe und Filter: Knete-Pillen statt Neon-Kapseln */
+html[data-design="clay"] button.rounded-full[class*="font-display"],
+html[data-design="clay"] button.rounded-full[class*="font-mono"],
+html[data-design="clay"] a.rounded-full[class*="font-display"],
+html[data-design="clay"] a.rounded-full[class*="font-mono"] {
+  font-family: "Nunito", system-ui, sans-serif !important;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  min-height: 36px;
+  padding-inline: 14px;
+  border-color: transparent !important;
+  background-color: #fbf4e8;
+  background-image: none;
+  color: #3b2a1e;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), 0 3px 6px -2px rgba(90,60,30,.35);
+  backdrop-filter: none;
+}
+/* gewaehlter Filter */
+html[data-design="clay"] button.rounded-full[class*="font-"][class*="text-black"],
+html[data-design="clay"] button.rounded-full[class*="font-"][class*="text-dark"] {
+  background-color: #3b2a1e !important;
+  color: #fbf4e8 !important;
+}
+/* Hauptaktion der Seite ("+ Neu ...") */
+html[data-design="clay"] button.rounded-full.px-5[class*="font-display"]:not([class*="border-gray-700"]):not([class*="text-gray-"]),
+html[data-design="clay"] a.rounded-full.px-5[class*="font-display"]:not([class*="border-gray-700"]) {
+  min-height: 44px;
+  padding-inline: 22px;
+  background-color: #e2735a !important;
+  color: #fffaf3 !important;
+  font-size: 14px;
+}
+/* Formular-Knoepfe: keine Versalien */
+html[data-design="clay"] button[class*="font-display"][class*="uppercase"] {
+  font-family: "Nunito", system-ui, sans-serif !important;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+html[data-design="clay"] button[class*="uppercase"],
+html[data-design="clay"] a[class*="uppercase"] { text-transform: none; letter-spacing: 0; }
+html[data-design="clay"] button[class*="text-[9px]"],
+html[data-design="clay"] button[class*="text-[10px]"] { font-size: 12px; }
+
+/* Karten wie auf dem Start: helle Knete mit weichem Schatten */
+html[data-design="clay"] div[class*="rounded-"][class*="border"][class*="bg-white/"],
+html[data-design="clay"] div[class*="rounded-"][class*="border"][class*="bg-black/"],
+html[data-design="clay"] div[class*="rounded-"][class*="border"][class*="from-"],
+html[data-design="clay"] div[class*="rounded-"][class*="border "][class*="/5 "],
+html[data-design="clay"] form[class*="rounded-"][class*="border"],
+html[data-design="clay"] .wg-tile,
+html[data-design="clay"] .wg-tile-light,
+html[data-design="clay"] .wg-tile-heavy,
+html[data-design="clay"] .wg-tile-strong {
+  background-color: #f4e9d7;
+  background-image: none;
+  border-color: transparent;
+  border-radius: 22px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -4px 0 rgba(120,90,50,.08), 0 10px 22px -14px rgba(110,75,35,.55);
+}
+/* Karte in Karte: flach, nur leicht abgesetzt */
+html[data-design="clay"] div[class*="rounded-"][class*="border"] div[class*="rounded-"][class*="border"],
+html[data-design="clay"] form[class*="rounded-"][class*="border"] div[class*="rounded-"][class*="border"] {
+  background-color: #fbf4e8;
+  border-color: #e3d2b6;
+  border-radius: 16px;
+  box-shadow: none;
+}
+/* Seiten mit eigenem Titel: der Knete-Kopf ersetzt ihn */
+html[data-design="clay"] div:has(> .clay-page-head) + h1 { display: none; }
+html[data-design="clay"] div:has(> .clay-page-head) + h1 + p { text-align: left; padding-left: 4px; margin-top: -6px; }
+/* Seitentitel ohne Figur: gleicher Kopf, links, mit Punkt */
+html[data-design="clay"] .tab-title,
+html[data-design="clay"] h1.font-display.text-center {
+  text-align: left;
+  padding-left: 4px;
+  font-size: 30px !important;
+  line-height: 1.1;
+  white-space: normal;
+}
+html[data-design="clay"] .tab-title::before,
+html[data-design="clay"] h1.font-display.text-center::before {
+  content: "Via 1";
+  display: block;
+  font-family: "Nunito", system-ui, sans-serif;
+  font-variation-settings: normal;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a07a55;
+  margin-bottom: 2px;
+}
+html[data-design="clay"] .tab-title::after,
+html[data-design="clay"] h1.font-display.text-center::after { content: "."; color: #e2735a; }
+
+/* Volle Farbknoepfe: Koralle wie die Hauptaktion auf dem Start */
+html[data-design="clay"] button[class*="font-display"][class*="bg-orange-400 "],
+html[data-design="clay"] button[class*="font-display"][class*="bg-violet-500 "],
+html[data-design="clay"] button[class*="font-display"][class*="bg-yellow-400 "],
+html[data-design="clay"] button[class*="font-display"][class*="bg-amber-400 "],
+html[data-design="clay"] button[class*="font-display"][class*="bg-blue-400 "],
+html[data-design="clay"] button[class*="font-display"][class*="bg-pink-400 "] {
+  background-color: #e2735a;
+  color: #fffaf3;
+  border-radius: 9999px;
+  min-height: 44px;
+  font-size: 14px;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), 0 3px 6px -2px rgba(90,60,30,.35);
+}
+/* Filter ohne Schriftklasse (z.B. Schaeden) */
+html[data-design="clay"] button.rounded-full.border.px-3.py-1 {
+  min-height: 36px;
+  padding-inline: 14px;
+  font-family: "Nunito", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  border-color: transparent;
+  background-color: #fbf4e8;
+  color: #3b2a1e;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), 0 3px 6px -2px rgba(90,60,30,.35);
+}
+html[data-design="clay"] button.rounded-full.border.px-3.py-1[class*="/10"] {
+  background-color: #3b2a1e;
+  color: #fbf4e8;
+}
+html[data-design="clay"] h1.font-display.text-center + p { text-align: left; padding-left: 4px; }
+/* Absenden in Formularen: Koralle-Pille */
+html[data-design="clay"] form button[type="submit"]:not([class*="clay"]) {
+  background-color: #e2735a;
+  color: #fffaf3;
+  border-radius: 9999px;
+  min-height: 40px;
+  padding-inline: 20px;
+  font-family: "Nunito", system-ui, sans-serif !important;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), 0 3px 6px -2px rgba(90,60,30,.35);
+}
+/* Kartentitel: Fraunces wie in den Start-Widgets */
+html[data-design="clay"] h2.font-display:not([class*="text-[1"]):not([class*="text-xs"]):not([class*="text-[9"]),
+html[data-design="clay"] h3.font-display:not([class*="text-[1"]):not([class*="text-xs"]):not([class*="text-[9"]) {
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}

@@ -43,7 +43,7 @@ export function WaveDivider({
   const paths = WAVE_PATHS[variant % WAVE_PATHS.length]!;
 
   return (
-    <div className="flex justify-center overflow-hidden py-1">
+    <div className="wave-divider flex justify-center overflow-hidden py-1">
       <svg
         viewBox="0 0 400 20"
         className="h-4 w-full max-w-lg"

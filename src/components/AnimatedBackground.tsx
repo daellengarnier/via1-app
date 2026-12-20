@@ -125,8 +125,22 @@ export function AnimatedBackground({
 
 // Icon oben auf den Unterseiten: klassisch Neon, im Knete-Design die
 // passende Knetfigur (CSS waehlt je nach html[data-design]).
-export function TabIcon({ src, glow = "" }: { src: string; glow?: string }) {
+const CLAY_TITLES: Record<string, string> = {
+  "/icon-termine.webp": "Termine",
+  "/icon-aufgaben.webp": "Aufgaben",
+  "/icon-sauna.webp": "Sauna",
+  "/icon-gaesti.webp": "Gästewohnwagen",
+  "/pic-aktivitaeten.webp": "Aktivitäten",
+  "/pic-bewohnende.webp": "Bewohnende",
+  "/pic-kaffee.webp": "Kaffee",
+  "/pic-bilder.webp": "Bilder",
+  "/pic-flohmi.webp": "Flohmi",
+  "/pic-hausbuch.webp": "Hausbuch",
+};
+
+export function TabIcon({ src, glow = "", title }: { src: string; glow?: string; title?: string }) {
   const clay = clayIconFor(src);
+  const heading = title ?? CLAY_TITLES[src];
   return (
     <>
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -137,7 +151,21 @@ export function TabIcon({ src, glow = "" }: { src: string; glow?: string }) {
         loading="eager"
         fetchPriority="high"
       />
-      {clay && (
+      {clay && heading && (
+        // Knete: Seitenkopf wie auf dem Start, Titel links, Figur rechts.
+        <header className="clay-page-head design-clay-only">
+          <div className="min-w-0">
+            <p className="clay-page-eyebrow">Via 1</p>
+            <h1 className="clay-page-title">
+              {heading}
+              <span>.</span>
+            </h1>
+          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={clay} alt="" className="clay-obj" loading="eager" />
+        </header>
+      )}
+      {clay && !heading && (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img src={clay} alt="" className="clay-btn-icon clay-obj design-clay-only" loading="eager" />
       )}
