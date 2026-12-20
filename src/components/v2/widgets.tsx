@@ -114,6 +114,10 @@ function Empty({ children }: { children: ReactNode }) {
 
 const Big = "relative font-fraunces font-bold leading-tight";
 
+// Einheitliche Widget-Hoehen: alle kleinen gleich, alle grossen gleich.
+const H_S = "h-[132px]";
+const H_L = "h-[104px]";
+
 function daysUntil(iso: string): number {
   const d = new Date(iso);
   const a = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
@@ -166,7 +170,7 @@ function SpinnereiWidget({ size }: { size: WidgetSize }) {
     return (
       <>
         <button type="button" onClick={() => setOpen(true)} className={btn}>
-          <Card className="flex min-h-[128px] flex-col gap-1" art="/clay/spinnerei.webp" artSize={80}>
+          <Card className="flex h-[132px] flex-col gap-1" art="/clay/spinnerei.webp" artSize={80}>
             <Label color="text-clay-brick">Spinnerei</Label>
             <span className={`${Big} line-clamp-2 text-[18px]`}>{ev ? ev.title : "Kein Anlass"}</span>
             {ev && <span className="relative text-[12px] font-bold text-clay-muted">{date}</span>}
@@ -179,7 +183,7 @@ function SpinnereiWidget({ size }: { size: WidgetSize }) {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={btn}>
-        <Card className="flex min-h-[100px] flex-col justify-center gap-0.5 pl-[104px]" art="/clay/spinnerei.webp" artSize={108} artClass="-left-2 -top-1">
+        <Card className="flex h-[104px] flex-col justify-center gap-0.5 pl-[104px]" art="/clay/spinnerei.webp" artSize={108} artClass="-left-2 -top-1">
           <Label color="text-clay-brick">Nächster Anlass · Spinnerei</Label>
           <span className={`${Big} line-clamp-1 text-[23px]`}>{ev ? ev.title : "Kein Anlass geplant"}</span>
           {ev && (
@@ -210,19 +214,24 @@ function KaffeeWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href="/kaffee"
-      className={`flex flex-col gap-1 ${size === "l" ? "min-h-[100px] pr-[100px]" : "min-h-[140px]"}`}
+      className={`flex flex-col gap-1 ${size === "l" ? "h-[104px] pr-[100px]" : "h-[132px]"}`}
       art="/clay/coffee.webp"
       artSize={size === "l" ? 100 : 96}
       artClass={size === "l" ? "-right-2 -top-1" : "-bottom-4 -right-2"}
       loop
     >
       <Label>In der Mühle</Label>
-      <span className={`${Big} line-clamp-2 text-[18px]`}>{k.name}</span>
-      <span className={`relative line-clamp-2 text-[12.5px] font-bold leading-snug text-clay-muted ${size === "s" ? "pr-1" : ""}`}>
+      <span className={`${Big} line-clamp-1 text-[18px]`}>{k.name}</span>
+      <span className="relative line-clamp-1 text-[12.5px] font-bold leading-snug text-clay-muted">
         {sub || (state.changedBy ? `von ${state.changedBy}` : "Sorte eintragen")}
       </span>
       {notes.length > 0 && (
-        <span lang="de" className={`relative mt-0.5 line-clamp-3 break-words text-[12.5px] font-semibold italic leading-snug text-clay-ink [hyphens:auto] ${size === "s" ? "max-w-[62%]" : ""}`}>
+        <span
+          lang="de"
+          className={`relative break-words text-[12.5px] font-semibold italic leading-snug text-clay-ink [hyphens:auto] ${
+            size === "s" ? "line-clamp-2 max-w-[62%]" : "line-clamp-1"
+          }`}
+        >
           {notes.join(", ")}
         </span>
       )}
@@ -250,7 +259,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
   const art = "/clay/calendar.webp";
   if (!next) {
     return (
-      <Card href="/termine" className="flex min-h-[92px] flex-col gap-1" art={art} artSize={72} loop>
+      <Card href="/termine" className={`flex flex-col gap-1 ${size === "s" ? H_S : H_L}`} art={art} artSize={72} loop>
         <Label>Termine</Label>
         <Empty>Nichts geplant</Empty>
       </Card>
@@ -260,7 +269,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
   const wd = d.toLocaleDateString("de-CH", { weekday: "short" }).replace(".", "");
   if (size === "s") {
     return (
-      <Card href="/termine" className="flex min-h-[128px] flex-col gap-1" art={art} artSize={72} loop>
+      <Card href="/termine" className="flex h-[132px] flex-col gap-1" art={art} artSize={72} loop>
         <Label>
           {wd} {d.getDate()}. · {next.time}
         </Label>
@@ -269,7 +278,7 @@ function TerminWidget({ size }: { size: WidgetSize }) {
     );
   }
   return (
-    <Card href="/termine" className="flex min-h-[84px] items-center gap-3.5 pr-[84px]" art={art} artSize={84} artClass="-right-2 -top-1" loop>
+    <Card href="/termine" className="flex h-[104px] items-center gap-3.5 pr-[84px]" art={art} artSize={84} artClass="-right-2 -top-1" loop>
       <span className="clay-pill relative flex h-[56px] w-[52px] shrink-0 flex-col items-center justify-center rounded-[16px] bg-clay-raised">
         <span className="text-[11px] font-extrabold uppercase text-clay-coral">{wd}</span>
         <span className="font-fraunces text-[22px] font-bold leading-none">{d.getDate()}</span>
@@ -304,7 +313,7 @@ function AktivitaetWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href="/aktivitaeten"
-      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[128px]" : "min-h-[92px] pr-[88px]"}`}
+      className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] pr-[88px]"}`}
       art="/clay/activity.webp"
       artSize={size === "s" ? 76 : 88}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-2 top-1"}
@@ -365,7 +374,7 @@ function SaunaWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href="/sauna"
-      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[140px]" : "min-h-[92px] pr-[96px]"}`}
+      className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] pr-[96px]"}`}
       art="/clay/sauna.webp"
       artSize={96}
       artClass={size === "s" ? "-bottom-4 -right-3" : "-right-2 -top-1"}
@@ -422,7 +431,7 @@ function KochenWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href={href}
-      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[128px]" : "min-h-[84px] justify-center pr-[88px]"}`}
+      className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] justify-center pr-[88px]"}`}
       art="/clay/pot.webp"
       artSize={size === "s" ? 80 : 88}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
@@ -443,7 +452,7 @@ function AufgabenWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href="/aufgaben"
-      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[128px]" : "min-h-[84px] pr-[88px]"}`}
+      className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] pr-[88px]"}`}
       art="/clay/tasks.webp"
       artSize={size === "s" ? 76 : 84}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
@@ -463,7 +472,7 @@ function PutzenWidget({ size }: { size: WidgetSize }) {
   return (
     <Card
       href="/putzplan"
-      className={`flex flex-col gap-1 ${size === "s" ? "min-h-[128px]" : "min-h-[84px] pr-[88px]"}`}
+      className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] pr-[88px]"}`}
       art="/clay/clean.webp"
       loop
       artSize={size === "s" ? 76 : 84}
@@ -487,11 +496,11 @@ interface Note {
 
 function PinnwandWidget({ size }: { size: WidgetSize }) {
   const notes = useJson<Note[]>("/api/pinnwand", []);
-  const shown = notes.slice(0, size === "l" ? 2 : 1);
+  const shown = notes.slice(0, 1);
   return (
     <Card
       href="/pinnwand"
-      className={`flex flex-col gap-2 ${size === "s" ? "min-h-[128px]" : "min-h-[92px] pr-[88px]"}`}
+      className={`flex flex-col gap-1 ${size === "s" ? "h-[132px]" : "h-[104px] pr-[88px]"}`}
       art="/clay/board.webp"
       artSize={size === "s" ? 72 : 84}
       artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 -top-1"}
@@ -512,6 +521,135 @@ function PinnwandWidget({ size }: { size: WidgetSize }) {
           </span>
         </span>
       ))}
+    </Card>
+  );
+}
+
+// --- Weitere Themen (Gaeste, Schaeden, Flohmi, Kurzwahl) ------------------
+
+interface HomeSummary {
+  damagesOpen: number;
+  flohmi: number;
+  booking: { guest: string; from: string; to: string } | null;
+}
+
+// Ein Request fuer alle drei Widgets, auch wenn mehrere sichtbar sind.
+let summaryPromise: Promise<HomeSummary | null> | null = null;
+function useSummary(): HomeSummary | null {
+  const [data, setData] = useState<HomeSummary | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    if (!summaryPromise) {
+      summaryPromise = fetch("/api/home/summary")
+        .then((r) => (r.ok ? (r.json() as Promise<HomeSummary>) : null))
+        .catch(() => null);
+      // nach kurzer Zeit verwerfen, damit ein spaeterer Besuch neu laedt
+      window.setTimeout(() => {
+        summaryPromise = null;
+      }, 30_000);
+    }
+    summaryPromise.then((d) => {
+      if (!cancelled) setData(d);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return data;
+}
+
+function dayMonth(iso: string): string {
+  return new Date(iso).toLocaleDateString("de-CH", { day: "numeric", month: "numeric", timeZone: ZH });
+}
+
+function InfoWidget({
+  size,
+  href,
+  label,
+  main,
+  sub,
+  art,
+  big = false,
+}: {
+  size: WidgetSize;
+  href: string;
+  label: string;
+  main: string;
+  sub?: string;
+  art: string;
+  big?: boolean;
+}) {
+  return (
+    <Card
+      href={href}
+      className={`flex flex-col gap-1 ${size === "s" ? H_S : `${H_L} justify-center pr-[88px]`}`}
+      art={art}
+      artSize={size === "s" ? 76 : 84}
+      artClass={size === "s" ? "-bottom-3 -right-3" : "-right-1 top-1"}
+    >
+      <Label>{label}</Label>
+      {big ? (
+        <span className="relative font-fraunces text-[30px] font-extrabold leading-none">{main}</span>
+      ) : (
+        <span className={`${Big} line-clamp-2 text-[18px] ${size === "s" ? "max-w-[78%]" : ""}`}>{main}</span>
+      )}
+      {sub && <span className="relative truncate text-[12.5px] font-bold text-clay-muted">{sub}</span>}
+    </Card>
+  );
+}
+
+function GaestiWidget({ size }: { size: WidgetSize }) {
+  const s = useSummary();
+  const b = s?.booking ?? null;
+  const now = Date.now();
+  const running = b ? new Date(b.from).getTime() <= now : false;
+  return (
+    <InfoWidget
+      size={size}
+      href="/gaesti"
+      label="Gästewohnwagen"
+      main={b ? (running ? `Belegt: ${b.guest}` : b.guest) : "Frei"}
+      sub={b ? `${dayMonth(b.from)} bis ${dayMonth(b.to)}` : s ? "keine Buchung" : ""}
+      art="/clay/gaesti.webp"
+    />
+  );
+}
+
+function SchaedenWidget({ size }: { size: WidgetSize }) {
+  const s = useSummary();
+  return (
+    <InfoWidget size={size} href="/schaeden" label="Schäden" main={s ? String(s.damagesOpen) : "–"} sub="offen" art="/clay/schaeden.webp" big />
+  );
+}
+
+function FlohmiWidget({ size }: { size: WidgetSize }) {
+  const s = useSummary();
+  return (
+    <InfoWidget
+      size={size}
+      href="/flohmi"
+      label="Flohmi"
+      main={s ? String(s.flohmi) : "–"}
+      sub={s?.flohmi === 1 ? "Inserat" : "Inserate"}
+      art="/clay/flohmi.webp"
+      big
+    />
+  );
+}
+
+function TwintWidget({ size }: { size: WidgetSize }) {
+  const pill = "clay-pill relative flex h-9 items-center rounded-full bg-clay-raised px-3 text-[12.5px] font-extrabold";
+  return (
+    <Card className={`flex flex-col gap-1.5 ${size === "s" ? H_S : `${H_L} justify-center`}`}>
+      <Label>Bezahlen (TWINT)</Label>
+      <span className={`relative flex gap-2 ${size === "s" ? "flex-col items-start" : "items-center"}`}>
+        <a href="https://pay.raisenow.io/mpmxz" target="_blank" rel="noopener noreferrer" className={pill}>
+          Spinnerei ↗
+        </a>
+        <a href="https://pay.raisenow.io/hzqxq" target="_blank" rel="noopener noreferrer" className={pill}>
+          Verein Uuh ↗
+        </a>
+      </span>
     </Card>
   );
 }
@@ -538,6 +676,22 @@ export function Widget({ id, size }: { id: HomeBlockId; size: WidgetSize }) {
       return <PutzenWidget size={size} />;
     case "pinnwand":
       return <PinnwandWidget size={size} />;
+    case "gaesti":
+      return <GaestiWidget size={size} />;
+    case "schaeden":
+      return <SchaedenWidget size={size} />;
+    case "flohmi":
+      return <FlohmiWidget size={size} />;
+    case "hausbuch":
+      return <InfoWidget size={size} href="/hausbuch" label="Hausbuch" main="Nachschlagen" sub="Regeln, Anleitungen" art="/clay/hausbuch.webp" />;
+    case "bewohnende":
+      return <InfoWidget size={size} href="/bewohnende" label="Bewohnende" main="Wer wohnt wo" sub="WGs und Zimmer" art="/clay/bewohnende.webp" />;
+    case "bilder":
+      return <InfoWidget size={size} href="/bilder" label="Bilder" main="Fotos vom Haus" art="/clay/bilder.webp" />;
+    case "modell":
+      return <InfoWidget size={size} href="/modell" label="3D-Modell" main="Haus in 3D" art="/clay/bewohnende.webp" />;
+    case "twint":
+      return <TwintWidget size={size} />;
     default:
       return null;
   }
@@ -553,4 +707,32 @@ export const WIDGET_LABELS: Partial<Record<HomeBlockId, string>> = {
   aufgaben: "Aufgaben",
   putzen: "Putzen",
   pinnwand: "Pinnwand",
+  gaesti: "Gäste",
+  schaeden: "Schäden",
+  flohmi: "Flohmi",
+  hausbuch: "Hausbuch",
+  bewohnende: "Bewohnende",
+  bilder: "Bilder",
+  modell: "3D-Modell",
+  twint: "Bezahlen (TWINT)",
+};
+
+// Knetfigur je Widget, fuer die Auswahl beim Anpassen.
+export const WIDGET_ICONS: Partial<Record<HomeBlockId, string>> = {
+  spinnerei: "spinnerei",
+  kaffee: "coffee",
+  termin: "calendar",
+  aktivitaet: "activity",
+  sauna: "sauna",
+  kochen: "pot",
+  aufgaben: "tasks",
+  putzen: "clean",
+  pinnwand: "board",
+  gaesti: "gaesti",
+  schaeden: "schaeden",
+  flohmi: "flohmi",
+  hausbuch: "hausbuch",
+  bewohnende: "bewohnende",
+  bilder: "bilder",
+  modell: "bewohnende",
 };

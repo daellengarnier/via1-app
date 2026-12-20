@@ -18,7 +18,29 @@ export const HOME_BLOCK_IDS = [
   "divider-1",
   "divider-2",
   "divider-3",
+  // Nur im Knete-Start (Redesign 2026-12): jedes Thema aus "Alles" kann
+  // als Widget auf den Start. Standardmaessig ausgeblendet, im
+  // klassischen Start gibt es dafuer keinen Block.
+  "gaesti",
+  "schaeden",
+  "flohmi",
+  "hausbuch",
+  "bewohnende",
+  "bilder",
+  "modell",
+  "twint",
 ] as const;
+
+export const V2_ONLY_BLOCK_IDS = [
+  "gaesti",
+  "schaeden",
+  "flohmi",
+  "hausbuch",
+  "bewohnende",
+  "bilder",
+  "modell",
+  "twint",
+] as const satisfies readonly (typeof HOME_BLOCK_IDS)[number][];
 
 export type HomeBlockId = (typeof HOME_BLOCK_IDS)[number];
 
@@ -45,6 +67,14 @@ export const DEFAULT_WIDGET_SIZES: Record<HomeBlockId, WidgetSize> = {
   "divider-1": "l",
   "divider-2": "l",
   "divider-3": "l",
+  gaesti: "s",
+  schaeden: "s",
+  flohmi: "s",
+  hausbuch: "s",
+  bewohnende: "s",
+  bilder: "s",
+  modell: "s",
+  twint: "s",
 };
 
 export function isDivider(id: HomeBlockId): boolean {
@@ -78,8 +108,9 @@ export const DEFAULT_HOME_LAYOUT: HomeLayout = {
     "pinnwand",
     "divider-2",
     "divider-3",
+    ...V2_ONLY_BLOCK_IDS,
   ],
-  hidden: ["divider-2", "divider-3"],
+  hidden: ["divider-2", "divider-3", ...V2_ONLY_BLOCK_IDS],
   termineCount: 1,
   aktivitaetenCount: 1,
   kochplanDays: 1,
@@ -103,6 +134,7 @@ export const DEFAULT_HOME_LAYOUT_V2: HomeLayout = {
     "divider-1",
     "divider-2",
     "divider-3",
+    ...V2_ONLY_BLOCK_IDS,
   ],
 };
 
@@ -119,6 +151,14 @@ export const HOME_BLOCK_LABELS: Record<HomeBlockId, string> = {
   "divider-1": "Trennlinie",
   "divider-2": "Trennlinie",
   "divider-3": "Trennlinie",
+  gaesti: "Gästewohnwagen",
+  schaeden: "Schäden",
+  flohmi: "Flohmi",
+  hausbuch: "Hausbuch",
+  bewohnende: "Bewohnende",
+  bilder: "Bilder",
+  modell: "3D-Modell",
+  twint: "Bezahlen (TWINT)",
 };
 
 function isBlockId(v: unknown): v is HomeBlockId {
@@ -162,14 +202,20 @@ export function normalizeHomeLayout(
       order.push(id);
     }
   }
+  // Bloecke, die das gespeicherte Layout noch nicht kennt (spaeter dazu
+  // gekommen): hinten anhaengen und so sichtbar/ausgeblendet wie im
+  // Standard. Sonst wuerden neue Widgets bei allen ungefragt erscheinen.
+  const added: HomeBlockId[] = [];
   for (const id of d.order) {
     if (!seen.has(id)) {
       seen.add(id);
       order.push(id);
+      added.push(id);
     }
   }
 
   const hidden = (Array.isArray(o.hidden) ? o.hidden : d.hidden).filter(isBlockId);
+  for (const id of added) if (d.hidden.includes(id)) hidden.push(id);
 
   return {
     order,

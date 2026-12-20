@@ -39,17 +39,35 @@ export function showWidget(layout: HomeLayout, id: HomeBlockId): HomeLayout | nu
   return { ...layout, order, hidden: layout.hidden.filter((x) => x !== id) };
 }
 
-export async function addWidgetToHome(id: HomeBlockId): Promise<"added" | "exists"> {
-  let layout = readLayout();
+async function loadLayout(): Promise<HomeLayout> {
   try {
     const r = await fetch("/api/home/layout");
-    if (r.ok) layout = normalizeHomeLayout(await r.json(), DEFAULT_HOME_LAYOUT_V2);
+    if (r.ok) {
+      const d = (await r.json()) as { isDefault?: boolean };
+      return normalizeHomeLayout(d.isDefault ? null : d, DEFAULT_HOME_LAYOUT_V2);
+    }
   } catch {
     // localStorage reicht
   }
-  const next = showWidget(layout, id);
+  return readLayout();
+}
+
+export function isOnHome(id: HomeBlockId): boolean {
+  const l = readLayout();
+  return l.order.includes(id) && !l.hidden.includes(id);
+}
+
+export async function addWidgetToHome(id: HomeBlockId): Promise<"added" | "exists"> {
+  const next = showWidget(await loadLayout(), id);
   if (!next) return "exists";
   persistLayout(next);
   window.dispatchEvent(new CustomEvent(HOME_LAYOUT_EVENT));
   return "added";
+}
+
+export async function removeWidgetFromHome(id: HomeBlockId): Promise<void> {
+  const layout = await loadLayout();
+  if (layout.hidden.includes(id)) return;
+  persistLayout({ ...layout, hidden: [...layout.hidden, id] });
+  window.dispatchEvent(new CustomEvent(HOME_LAYOUT_EVENT));
 }

@@ -7,7 +7,8 @@ import { signOut, useSession } from "next-auth/react";
 import { switchDesign } from "@/lib/design";
 import { Sheet } from "./Sheet";
 import { OPEN_ALLES_EVENT } from "./alles-events";
-import { addWidgetToHome } from "./home-layout-client";
+import { addWidgetToHome, removeWidgetFromHome, isOnHome } from "./home-layout-client";
+import { WIDGET_LABELS } from "./widgets";
 import type { HomeBlockId } from "@/lib/home-layout";
 
 // "Alles": ersetzt seit dem Redesign (2026-12) das Hamburger-Menu und
@@ -42,11 +43,11 @@ const GROUPS: { title: string; color: string; items: Item[] }[] = [
     color: "text-clay-brick",
     items: [
       { label: "Sauna", href: "/sauna", icon: "sauna", widget: "sauna" },
-      { label: "Gäste", href: "/gaesti", icon: "gaesti" },
-      { label: "Schäden", href: "/schaeden", icon: "schaeden" },
-      { label: "Hausbuch", href: "/hausbuch", icon: "hausbuch" },
-      { label: "Bewohnende", href: "/bewohnende", icon: "bewohnende" },
-      { label: "Flohmi", href: "/flohmi", icon: "flohmi" },
+      { label: "Gäste", href: "/gaesti", icon: "gaesti", widget: "gaesti" },
+      { label: "Schäden", href: "/schaeden", icon: "schaeden", widget: "schaeden" },
+      { label: "Hausbuch", href: "/hausbuch", icon: "hausbuch", widget: "hausbuch" },
+      { label: "Bewohnende", href: "/bewohnende", icon: "bewohnende", widget: "bewohnende" },
+      { label: "Flohmi", href: "/flohmi", icon: "flohmi", widget: "flohmi" },
     ],
   },
   {
@@ -58,8 +59,8 @@ const GROUPS: { title: string; color: string; items: Item[] }[] = [
     title: "BEZAHLEN (TWINT)",
     color: "text-clay-label",
     items: [
-      { label: "Spinnerei", href: "https://pay.raisenow.io/mpmxz", icon: "spinnerei", external: true },
-      { label: "Verein Uuh", href: "https://pay.raisenow.io/hzqxq", external: true },
+      { label: "Spinnerei", href: "https://pay.raisenow.io/mpmxz", icon: "spinnerei", external: true, widget: "twint" },
+      { label: "Verein Uuh", href: "https://pay.raisenow.io/hzqxq", external: true, widget: "twint" },
     ],
   },
   {
@@ -74,8 +75,8 @@ const GROUPS: { title: string; color: string; items: Item[] }[] = [
     title: "EXTRAS",
     color: "text-clay-muted",
     items: [
-      { label: "3D-Modell", href: "/modell" },
-      { label: "Bilder", href: "/bilder", icon: "bilder" },
+      { label: "3D-Modell", href: "/modell", widget: "modell" },
+      { label: "Bilder", href: "/bilder", icon: "bilder", widget: "bilder" },
       { label: "Snake", href: "/snake" },
       { label: "Tetris", href: "/tetris" },
     ],
@@ -219,8 +220,14 @@ export function AllesSheet() {
   async function asWidget(it: Item) {
     if (!it.widget) return;
     setMenu(null);
+    const name = WIDGET_LABELS[it.widget] ?? it.label;
+    if (isOnHome(it.widget)) {
+      await removeWidgetFromHome(it.widget);
+      setToast(`${name} ist vom Start entfernt`);
+      return;
+    }
     const r = await addWidgetToHome(it.widget);
-    setToast(r === "added" ? `${it.label} ist jetzt auf dem Start` : `${it.label} ist schon auf dem Start`);
+    setToast(r === "added" ? `${name} ist jetzt auf dem Start` : `${name} ist schon auf dem Start`);
   }
 
   const pinned = pins.map((h) => ALL_ITEMS.find((i) => i.href === h)).filter((i): i is Item => !!i);
@@ -326,8 +333,8 @@ export function AllesSheet() {
             </button>
             {menu.widget && (
               <button type="button" onClick={() => asWidget(menu)} className="clay-pill flex h-12 items-center gap-3 rounded-2xl bg-clay-raised px-4 text-left text-[15px] font-bold">
-                <span aria-hidden="true">➕</span>
-                Als Widget auf Start
+                <span aria-hidden="true">{isOnHome(menu.widget) ? "➖" : "➕"}</span>
+                {isOnHome(menu.widget) ? "Vom Start entfernen" : "Als Widget auf Start"}
               </button>
             )}
             {menu.external ? (

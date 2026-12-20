@@ -18,7 +18,9 @@ export async function GET() {
     where: { id: session.user.id },
     select: { homeLayout: true },
   });
-  return NextResponse.json(normalizeHomeLayout(me?.homeLayout));
+  // isDefault: nichts gespeichert. Der Knete-Start nimmt dann seine
+  // eigene Standard-Reihenfolge statt der klassischen.
+  return NextResponse.json({ ...normalizeHomeLayout(me?.homeLayout), isDefault: !me?.homeLayout });
 }
 
 // PUT /api/home/layout — Anordnung speichern. Body = HomeLayout.
