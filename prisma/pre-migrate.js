@@ -36,6 +36,8 @@ function m2m(table, aTable, bTable) {
 }
 
 const ENSURE_SQL = [
+  // 0112
+  `ALTER TABLE "Sitzungsprotokoll" ADD COLUMN IF NOT EXISTS "pdfDataOriginal" TEXT`,
   // 0111
   `CREATE TABLE IF NOT EXISTS "spinnerei_events" (
     "id" TEXT NOT NULL,

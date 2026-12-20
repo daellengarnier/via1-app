@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { ClayPageHead } from "@/components/AnimatedBackground";
+import { buildProtokollPdf, type ProtokollPdfInput } from "@/lib/protokoll-pdf";
 
 interface Protokoll {
   id: string;
@@ -14,7 +15,12 @@ interface Protokoll {
   terminId: string | null;
   createdAt: string;
   createdBy: { id: string; name: string };
+  hasOriginal: boolean;
 }
+
+// Seit diesem Zeitpunkt erzeugt die App das schlichte Schwarz-Weiss-PDF.
+// Aeltere Protokolle koennen Admins neu erzeugen.
+const NEUES_PDF_SEIT = "2026-12-20T10:20:00Z";
 
 // Vergangene Sitzung, zu der noch kein PDF abgelegt wurde.
 interface OhneProtokoll {
@@ -72,6 +78,67 @@ export default function SitzungsprotokollePage() {
     load();
   }
 
+  // Alte Protokolle (altes Farbdesign) aus den Daten der Sitzung neu
+  // erzeugen. Das bisherige PDF bleibt serverseitig als Original liegen.
+  const alt = list.filter(
+    (p) => p.terminId && !p.hasOriginal && p.createdAt < NEUES_PDF_SEIT
+  );
+  const [regen, setRegen] = useState<string | null>(null);
+  async function neuErzeugen() {
+    if (regen) return;
+    if (
+      !confirm(
+        `${alt.length} ältere Protokolle im neuen Design neu erzeugen?\n\n` +
+          "Inhalt kommt aus dem heutigen Stand der Sitzung (Traktanden, Notizen, Todos). " +
+          "Der Rückblick auf frühere Pendenzen entfällt. Das bisherige PDF bleibt als Original abrufbar."
+      )
+    )
+      return;
+    let ok = 0;
+    const fehler: string[] = [];
+    for (const p of alt) {
+      setRegen(`${ok + fehler.length + 1} / ${alt.length}`);
+      try {
+        const [tRes, pRes] = await Promise.all([
+          fetch(`/api/termine/${p.terminId}`),
+          fetch(`/api/termine/${p.terminId}/pendenzen`),
+        ]);
+        if (!tRes.ok || !pRes.ok) throw new Error("Sitzung nicht lesbar");
+        const t = (await tRes.json()) as Omit<ProtokollPdfInput, "pendenzen">;
+        const pend = (await pRes.json()) as { drafts: ProtokollPdfInput["pendenzen"] };
+        const doc = await buildProtokollPdf({
+          title: t.title,
+          date: t.date,
+          time: t.time,
+          location: t.location,
+          organizer: t.organizer,
+          sitzungsleitung: t.sitzungsleitung,
+          protokollfuehrung: t.protokollfuehrung,
+          anwesend: t.anwesend,
+          abgemeldet: t.abgemeldet,
+          externalAttendees: t.externalAttendees,
+          traktanden: t.traktanden,
+          pendenzen: pend.drafts ?? [],
+        });
+        const res = await fetch(`/api/sitzungsprotokolle/${p.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pdfData: doc.output("datauristring") }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        ok++;
+      } catch {
+        fehler.push(p.title);
+      }
+    }
+    setRegen(null);
+    await load();
+    alert(
+      `${ok} Protokolle neu erzeugt.` +
+        (fehler.length ? `\nNicht gelungen: ${fehler.join(", ")}` : "")
+    );
+  }
+
   // Abgelegte PDFs und vergangene Sitzungen ohne PDF in einer Liste,
   // neueste zuerst, nach Jahr gruppiert.
   const alle: Eintrag[] = [
@@ -105,6 +172,18 @@ export default function SitzungsprotokollePage() {
         Protokolle öffnen sich als PDF. Fehlt das PDF noch, führt der
         Eintrag zur Sitzung.
       </p>
+
+      {isAdmin && alt.length > 0 && (
+        <button
+          onClick={neuErzeugen}
+          disabled={!!regen}
+          className="mb-5 w-full rounded-lg border border-gray-700 px-3 py-2 text-xs font-medium text-gray-300 disabled:opacity-60"
+        >
+          {regen
+            ? `Erzeuge ${regen} ...`
+            : `${alt.length} ältere Protokolle im neuen Design neu erzeugen`}
+        </button>
+      )}
 
       {loading && <p className="text-sm text-gray-500">Lade...</p>}
       {!loading && alle.length === 0 && (
@@ -169,6 +248,19 @@ export default function SitzungsprotokollePage() {
                         </p>
                         <p className="mt-0.5 text-[10px] text-gray-500">
                           von {p.createdBy.name}
+                          {p.hasOriginal && (
+                            <>
+                              {" · "}
+                              <a
+                                href={`/api/sitzungsprotokolle/${p.id}?original=1`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="underline"
+                              >
+                                Original
+                              </a>
+                            </>
+                          )}
                         </p>
                       </div>
                       <div className="flex shrink-0 gap-1.5">

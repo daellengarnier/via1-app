@@ -27,6 +27,16 @@ export async function GET(req: Request) {
       createdBy: { select: { id: true, name: true } },
     },
   });
+  // Welche Protokolle haben noch ein aufbewahrtes Original? Eigene Abfrage,
+  // damit die grossen PDF-Spalten nicht geladen werden.
+  const mitOriginal = new Set(
+    (
+      await prisma.sitzungsprotokoll.findMany({
+        where: { pdfDataOriginal: { not: null } },
+        select: { id: true },
+      })
+    ).map((p) => p.id)
+  );
 
   const protokolle = list.map((p) => ({
     id: p.id,
@@ -36,6 +46,7 @@ export async function GET(req: Request) {
     terminId: p.terminId,
     createdAt: p.createdAt.toISOString(),
     createdBy: p.createdBy,
+    hasOriginal: mitOriginal.has(p.id),
   }));
   if (!mitSitzungen) return NextResponse.json(protokolle);
 

@@ -704,6 +704,9 @@ model Sitzungsprotokoll {
   termin      Termin?  @relation(fields: [terminId], references: [id], onDelete: SetNull)
   // Base64 Data-URL (data:application/pdf;base64,...)
   pdfData     String
+  // Erstes abgelegtes PDF, falls das Protokoll spaeter im neuen Design
+  // neu erzeugt wurde. Bleibt als Beleg erhalten.
+  pdfDataOriginal String?
   createdBy   User     @relation("ProtokollCreator", fields: [createdById], references: [id])
   createdById String
   createdAt   DateTime @default(now())
