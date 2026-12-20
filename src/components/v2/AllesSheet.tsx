@@ -46,7 +46,7 @@ const GROUPS: { title: string; color: string; items: Item[] }[] = [
       { label: "Gäste", href: "/gaesti", icon: "gaesti", widget: "gaesti" },
       { label: "Schäden", href: "/schaeden", icon: "schaeden", widget: "schaeden" },
       { label: "Hausbuch", href: "/hausbuch", icon: "hausbuch", widget: "hausbuch" },
-      { label: "Protokolle", href: "/hausbuch/sitzungsprotokolle", icon: "hausbuch", widget: "protokolle" },
+      { label: "Protokolle", href: "/hausbuch/sitzungsprotokolle", icon: "protokolle", widget: "protokolle" },
       { label: "Bewohnende", href: "/bewohnende", icon: "bewohnende", widget: "bewohnende" },
       { label: "Flohmi", href: "/flohmi", icon: "flohmi", widget: "flohmi" },
     ],
@@ -61,25 +61,23 @@ const GROUPS: { title: string; color: string; items: Item[] }[] = [
     color: "text-clay-label",
     items: [
       { label: "Spinnerei", href: "https://pay.raisenow.io/mpmxz", icon: "spinnerei", external: true, widget: "twint" },
-      { label: "Verein Uuh", href: "https://pay.raisenow.io/hzqxq", external: true, widget: "twint" },
+      { label: "Verein Uuh", href: "https://pay.raisenow.io/hzqxq", icon: "verein", external: true, widget: "twint" },
     ],
   },
   {
     title: "ICH",
     color: "text-clay-label",
     items: [
-      { label: "Profil", href: "/profil" },
-      { label: "Feedback", href: "/feedback" },
+      { label: "Profil", href: "/profil", icon: "alien" },
+      { label: "Feedback", href: "/feedback", icon: "feedback" },
     ],
   },
   {
     title: "EXTRAS",
     color: "text-clay-muted",
     items: [
-      { label: "3D-Modell", href: "/modell", widget: "modell" },
-      { label: "Bilder", href: "/bilder", icon: "bilder", widget: "bilder" },
-      { label: "Snake", href: "/snake" },
-      { label: "Tetris", href: "/tetris" },
+      { label: "Snake", href: "/snake", icon: "snake" },
+      { label: "Tetris", href: "/tetris", icon: "tetris" },
     ],
   },
 ];
@@ -291,7 +289,8 @@ export function AllesSheet() {
                   onClick={toggleDrone}
                   className="clay-pill flex min-h-[86px] flex-col items-center justify-center gap-1 rounded-[20px] bg-[#eee1cf] px-1.5 text-[12px] font-extrabold"
                 >
-                  <span aria-hidden="true" className="text-[26px]">🛸</span>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/clay/drone.webp" alt="" aria-hidden="true" className="clay-obj h-[58px] w-[58px] object-contain" />
                   {droneActive ? "Drohne landen" : "Drohne starten"}
                 </button>
               )}

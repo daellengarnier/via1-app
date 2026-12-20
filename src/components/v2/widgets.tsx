@@ -577,7 +577,7 @@ function ProtokolleWidget({ size }: { size: WidgetSize }) {
       label="Sitzungsprotokolle"
       main={latest ? latest.title : p ? "Noch keine" : "…"}
       sub={latest && when ? when : "Alle Sitzungen an einem Ort"}
-      art="/clay/hausbuch.webp"
+      art="/clay/protokolle.webp"
     />
   );
 }
@@ -755,7 +755,7 @@ export const WIDGET_ICONS: Partial<Record<HomeBlockId, string>> = {
   schaeden: "schaeden",
   flohmi: "flohmi",
   hausbuch: "hausbuch",
-  protokolle: "hausbuch",
+  protokolle: "protokolle",
   bewohnende: "bewohnende",
   bilder: "bilder",
   modell: "bewohnende",

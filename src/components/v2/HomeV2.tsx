@@ -161,7 +161,10 @@ export default function HomeV2() {
   }, []);
 
   const visible = layout.order.filter((id) => !isDivider(id) && !layout.hidden.includes(id) && WIDGET_LABELS[id]);
-  const hidden = layout.order.filter((id) => !isDivider(id) && layout.hidden.includes(id) && WIDGET_LABELS[id]);
+  // Bilder und 3D-Modell sind noch nicht so weit: vorerst nicht anbieten.
+  const hidden = layout.order.filter(
+    (id) => !isDivider(id) && layout.hidden.includes(id) && WIDGET_LABELS[id] && id !== "bilder" && id !== "modell"
+  );
 
   function placeRelative(id: HomeBlockId, target: HomeBlockId, after: boolean) {
     if (id === target) return;
