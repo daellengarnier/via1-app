@@ -32,6 +32,11 @@ export function usePutzplan(): [
       if (!res.ok) return;
       const data = (await res.json()) as PutzRunde[];
       setRotation(data);
+      try {
+        window.localStorage.setItem("via1-putzplan", JSON.stringify(data));
+      } catch {
+        // ignore
+      }
     } catch {
       // ignore
     } finally {
@@ -40,6 +45,13 @@ export function usePutzplan(): [
   }, []);
 
   useEffect(() => {
+    // Letzten Stand sofort zeigen, frische Daten folgen.
+    try {
+      const raw = window.localStorage.getItem("via1-putzplan");
+      if (raw) setRotation(JSON.parse(raw) as PutzRunde[]);
+    } catch {
+      // ignore
+    }
     load();
   }, [load]);
 
@@ -57,6 +69,11 @@ export function usePutzplan(): [
       if (!res.ok) return;
       const data = (await res.json()) as PutzRunde[];
       setRotation(data);
+      try {
+        window.localStorage.setItem("via1-putzplan", JSON.stringify(data));
+      } catch {
+        // ignore
+      }
     } catch {
       // ignore
     }

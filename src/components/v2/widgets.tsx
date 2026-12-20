@@ -14,15 +14,43 @@ import { SpinnereiSheet, type SpinnereiEvent } from "./SpinnereiSheet";
 
 const ZH = "Europe/Zurich";
 
+// Letzte Antwort je Adresse im Browser merken: beim Oeffnen stehen die
+// Widgets sofort mit dem letzten Stand da, die frischen Daten folgen.
+// An die Person gebunden, damit auf einem geteilten Geraet nichts
+// Fremdes aufblitzt.
+let cacheUser = "";
+export function setWidgetCacheUser(id: string) {
+  cacheUser = id;
+}
+const cacheKey = (url: string) => `via1-w:${cacheUser}:${url.replace(/[?&]r=\d+$/, "")}`;
+
 function useJson<T>(url: string | null, fallback: T): T {
   const [data, setData] = useState<T>(fallback);
   useEffect(() => {
     if (!url) return;
     let cancelled = false;
+    let fresh = false;
+    if (cacheUser) {
+      try {
+        const raw = window.localStorage.getItem(cacheKey(url));
+        if (raw && !fresh) setData(JSON.parse(raw) as T);
+      } catch {
+        // kaputter Eintrag: ignorieren
+      }
+    }
     fetch(url)
       .then((r) => (r.ok ? (r.json() as Promise<T>) : null))
       .then((d) => {
-        if (!cancelled && d !== null) setData(d);
+        if (cancelled || d === null) return;
+        fresh = true;
+        setData(d);
+        if (cacheUser) {
+          try {
+            window.localStorage.setItem(cacheKey(url), JSON.stringify(d));
+          } catch {
+            // Speicher voll: ohne Zwischenspeicher weiter
+          }
+        }
       })
       .catch(() => {});
     return () => {
@@ -764,9 +792,28 @@ function useSummary(): HomeSummary | null {
   const [data, setData] = useState<HomeSummary | null>(null);
   useEffect(() => {
     let cancelled = false;
+    const key = cacheKey("/api/home/summary");
+    if (cacheUser) {
+      try {
+        const raw = window.localStorage.getItem(key);
+        if (raw) setData(JSON.parse(raw) as HomeSummary);
+      } catch {
+        // ignore
+      }
+    }
     if (!summaryPromise) {
       summaryPromise = fetch("/api/home/summary")
         .then((r) => (r.ok ? (r.json() as Promise<HomeSummary>) : null))
+        .then((d) => {
+          if (d && cacheUser) {
+            try {
+              window.localStorage.setItem(key, JSON.stringify(d));
+            } catch {
+              // ignore
+            }
+          }
+          return d;
+        })
         .catch(() => null);
       // nach kurzer Zeit verwerfen, damit ein spaeterer Besuch neu laedt
       window.setTimeout(() => {
@@ -774,7 +821,7 @@ function useSummary(): HomeSummary | null {
       }, 30_000);
     }
     summaryPromise.then((d) => {
-      if (!cancelled) setData(d);
+      if (!cancelled && d) setData(d);
     });
     return () => {
       cancelled = true;

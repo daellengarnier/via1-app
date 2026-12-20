@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { LaundryWidget } from "./LaundryWidget";
-import { Widget, WIDGET_LABELS, WIDGET_ICONS } from "./widgets";
+import { Widget, WIDGET_LABELS, WIDGET_ICONS, setWidgetCacheUser } from "./widgets";
 import { openAlles } from "./alles-events";
 import { readLayout, persistLayout, showWidget, HOME_LAYOUT_EVENT, LS_LAYOUT } from "./home-layout-client";
 import { BellButton, NotificationsSheet, type Notification } from "./NotificationsSheet";
@@ -60,13 +60,24 @@ function todayLabel(): string {
   });
 }
 
-export default function HomeV2() {
+export interface HomeInitial {
+  userId: string;
+  name: string;
+  profileMissing: boolean;
+  layout: HomeLayout;
+}
+
+export default function HomeV2({ initial: init }: { initial?: HomeInitial }) {
   const { data: session } = useSession();
-  const [layout, setLayout] = useState<HomeLayout>(() => normalizeHomeLayout(null, DEFAULT_HOME_LAYOUT_V2));
+  // Zwischenspeicher der Widgets an die Person binden (vor deren Effekten).
+  if (init) setWidgetCacheUser(init.userId);
+  const [layout, setLayout] = useState<HomeLayout>(
+    () => init?.layout ?? normalizeHomeLayout(null, DEFAULT_HOME_LAYOUT_V2)
+  );
   const [today, setToday] = useState("");
   const [editing, setEditing] = useState(false);
-  const [name, setName] = useState<string>("");
-  const [profileMissing, setProfileMissing] = useState(false);
+  const [name, setName] = useState<string>(init?.name ?? "");
+  const [profileMissing, setProfileMissing] = useState(init?.profileMissing ?? false);
   const [notifs, setNotifs] = useState<Notification[]>([]);
   const [bellOpen, setBellOpen] = useState(false);
   const [drag, setDrag] = useState<DragState | null>(null);
@@ -74,8 +85,13 @@ export default function HomeV2() {
   const [drone, setDrone] = useState<DroneFlightInfo | null>(null);
 
   useEffect(() => {
-    setLayout(readLayout());
     setToday(todayLabel());
+    if (init) {
+      // Der Server hat Anordnung und Profil schon geliefert.
+      window.localStorage.setItem(LS_LAYOUT, JSON.stringify(init.layout));
+      return;
+    }
+    setLayout(readLayout());
     fetch("/api/home/layout")
       .then((r) => (r.ok ? r.json() : null))
       .then((d: unknown) => {
@@ -95,6 +111,7 @@ export default function HomeV2() {
         setProfileMissing(!p.fullName || !p.birthday || !p.room);
       })
       .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const loadNotifs = useCallback(async () => {

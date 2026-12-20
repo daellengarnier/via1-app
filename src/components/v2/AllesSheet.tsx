@@ -322,7 +322,17 @@ export function AllesSheet() {
             </button>
             <button
               type="button"
-              onClick={() => signOut({ callbackUrl: "/login" })}
+              onClick={() => {
+                // Zwischengespeicherte Widget-Daten nicht auf dem Geraet lassen.
+                try {
+                  Object.keys(window.localStorage)
+                    .filter((k) => k.startsWith("via1-w:"))
+                    .forEach((k) => window.localStorage.removeItem(k));
+                } catch {
+                  // ignore
+                }
+                void signOut({ callbackUrl: "/login" });
+              }}
               className="flex min-h-12 items-center rounded-2xl px-1 text-left text-sm text-clay-soft"
             >
               Abmelden

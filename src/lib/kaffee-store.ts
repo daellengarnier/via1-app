@@ -46,7 +46,7 @@ export function useCurrentKaffee(): [
         changedBy: string;
         changedAt: string | null;
       };
-      setState({
+      const next: KaffeeState = {
         kaffee: {
           name: data.name,
           herkunft: data.herkunft,
@@ -55,13 +55,26 @@ export function useCurrentKaffee(): [
         },
         changedBy: data.changedBy,
         changedAt: data.changedAt ?? "",
-      });
+      };
+      setState(next);
+      try {
+        window.localStorage.setItem("via1-kaffee", JSON.stringify(next));
+      } catch {
+        // ignore
+      }
     } catch {
       // ignore
     }
   }, []);
 
   useEffect(() => {
+    // Letzten Stand sofort zeigen, frische Daten folgen.
+    try {
+      const raw = window.localStorage.getItem("via1-kaffee");
+      if (raw) setState(JSON.parse(raw) as KaffeeState);
+    } catch {
+      // ignore
+    }
     load();
   }, [load]);
 
