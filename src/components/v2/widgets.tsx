@@ -441,7 +441,7 @@ function KochenWidget({ size }: { size: WidgetSize }) {
       <Label>Kochplan heute</Label>
       <span className={`${Big} line-clamp-2 text-[19px]`}>{main}</span>
       {sub && (
-        <span className={`relative truncate text-[12.5px] font-bold text-clay-muted ${size === "s" ? "max-w-[62%]" : ""}`}>
+        <span className={`relative text-[12.5px] font-bold leading-snug text-clay-muted ${size === "s" ? "line-clamp-2 max-w-[62%]" : "truncate"}`}>
           {sub}
         </span>
       )}
@@ -490,7 +490,7 @@ function EinkaufWidget({ size }: { size: WidgetSize }) {
       <Label>Einkaufsliste</Label>
       <span className={`${Big} line-clamp-2 text-[17px]`}>{main}</span>
       {sub && (
-        <span className={`relative truncate text-[12.5px] font-bold text-clay-muted ${size === "s" ? "max-w-[62%]" : ""}`}>
+        <span className={`relative text-[12.5px] font-bold leading-snug text-clay-muted ${size === "s" ? "line-clamp-2 max-w-[62%]" : "truncate"}`}>
           {sub}
         </span>
       )}
@@ -838,7 +838,7 @@ function InfoWidget({
         <span className={`${Big} line-clamp-2 text-[18px] ${size === "s" ? "max-w-[78%]" : ""}`}>{main}</span>
       )}
       {sub && (
-        <span className={`relative truncate text-[12.5px] font-bold text-clay-muted ${size === "s" ? "max-w-[62%]" : ""}`}>
+        <span className={`relative text-[12.5px] font-bold leading-snug text-clay-muted ${size === "s" ? "line-clamp-2 max-w-[62%]" : "truncate"}`}>
           {sub}
         </span>
       )}
