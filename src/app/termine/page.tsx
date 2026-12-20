@@ -1160,7 +1160,7 @@ export default function TerminePage() {
                   {t.commentCount > 0 && <span>💬 {t.commentCount}</span>}
                 </div>
               )}
-              {t.withAttendance && (
+              {t.withAttendance && !showArchive && (
                 <div className="mt-2 flex items-center gap-2">
                   <button
                     onClick={() =>
@@ -1234,7 +1234,7 @@ export default function TerminePage() {
               )}
 
               {/* Essen-Buttons */}
-              {signupOpen !== t.id && (
+              {signupOpen !== t.id && !showArchive && (
                 <div className="mt-2 flex items-center gap-2">
                   <button
                     onClick={async (e) => {
@@ -1650,7 +1650,7 @@ export default function TerminePage() {
                       {t.commentCount > 0 && <span>💬 {t.commentCount}</span>}
                     </div>
                   )}
-                  {t.withAttendance && (
+                  {t.withAttendance && !showArchive && (
                     <div className="mt-2 flex items-center gap-2">
                       <button
                         onClick={() =>
