@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ClayPageHead } from "@/components/AnimatedBackground";
 import { usePutzplan } from "@/lib/putzplan-store";
 
 // Sanfte Sprueche: lustig, nicht auffordernd. Werden immer gezeigt.
@@ -123,7 +124,8 @@ export default function PutzplanPage() {
   if (loading) {
     return (
       <div className="p-4 pb-20">
-        <h1 className="mb-6 text-center font-display font-bold uppercase tracking-wider text-3xl text-accent">
+        <ClayPageHead title="Putzdienst" icon="/clay/clean.webp" />
+      <h1 className="design-classic-only mb-6 text-center font-display font-bold uppercase tracking-wider text-3xl text-accent">
           Putzdienst
         </h1>
         <p className="text-center text-sm text-gray-600">Lade…</p>
@@ -133,7 +135,8 @@ export default function PutzplanPage() {
 
   return (
     <div className="p-4 pb-20">
-      <h1 className="mb-6 text-center font-display font-bold uppercase tracking-wider text-3xl text-accent">
+      <ClayPageHead title="Putzdienst" icon="/clay/clean.webp" />
+      <h1 className="design-classic-only mb-6 text-center font-display font-bold uppercase tracking-wider text-3xl text-accent">
         Putzdienst
       </h1>
 

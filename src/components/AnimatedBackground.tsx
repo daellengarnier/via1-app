@@ -138,6 +138,24 @@ const CLAY_TITLES: Record<string, string> = {
   "/pic-hausbuch.webp": "Hausbuch",
 };
 
+// Seitenkopf im Knete-Design: Titel links, Figur rechts. Mit always auch
+// auf Seiten, die nur im Knete-Look existieren.
+export function ClayPageHead({ title, icon, always = false }: { title: string; icon?: string; always?: boolean }) {
+  return (
+    <header className={`clay-page-head mb-4 ${always ? "clay-page-head-on" : "design-clay-only"}`}>
+      <div className="min-w-0">
+        <p className="clay-page-eyebrow">Via 1</p>
+        <h1 className="clay-page-title">
+          {title}
+          <span>.</span>
+        </h1>
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {icon && <img src={icon} alt="" className="clay-obj" loading="eager" />}
+    </header>
+  );
+}
+
 export function TabIcon({ src, glow = "", title }: { src: string; glow?: string; title?: string }) {
   const clay = clayIconFor(src);
   const heading = title ?? CLAY_TITLES[src];

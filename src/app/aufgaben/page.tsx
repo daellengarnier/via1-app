@@ -742,7 +742,7 @@ function AufgabenPage() {
               type="submit"
               className="rounded bg-yellow-400 px-4 py-2 font-display text-[10px] font-bold uppercase tracking-wider text-black"
             >
-              ERSTELLEN
+              Erstellen
             </button>
             <button
               type="button"

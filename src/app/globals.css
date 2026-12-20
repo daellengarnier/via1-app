@@ -1251,3 +1251,228 @@ html[data-design="clay"] h3.font-display:not([class*="text-[1"]):not([class*="te
   letter-spacing: -0.01em;
   font-weight: 700;
 }
+
+/* ── Knete, Durchgang Seite für Seite ─────────────────────────── */
+.clay-page-head-on { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 4px 0; }
+html[data-design="clay"] .tab-title:has(+ .clay-page-head) { display: none; }
+html[data-design="clay"] div:has(> .clay-page-head) + h1 + p,
+html[data-design="clay"] h1.font-display.text-center + p { color: #8a6f56 !important; font-size: 13.5px; font-weight: 600; }
+html[data-design="clay"] a.ml-14, html[data-design="clay"] button.ml-14 { margin-left: 4px; font-weight: 700; color: #6f5741; }
+/* Eine Palette: warme Akzente braun, kuehle Akzente Ziegel */
+html[data-design="clay"] [class*="text-orange-100"],
+html[data-design="clay"] [class*="text-orange-200"],
+html[data-design="clay"] [class*="text-orange-300"],
+html[data-design="clay"] [class*="text-orange-400"],
+html[data-design="clay"] [class*="text-orange-500"],
+html[data-design="clay"] [class*="text-amber-100"],
+html[data-design="clay"] [class*="text-amber-200"],
+html[data-design="clay"] [class*="text-amber-300"],
+html[data-design="clay"] [class*="text-amber-400"],
+html[data-design="clay"] [class*="text-amber-500"],
+html[data-design="clay"] [class*="text-yellow-100"],
+html[data-design="clay"] [class*="text-yellow-200"],
+html[data-design="clay"] [class*="text-yellow-300"],
+html[data-design="clay"] [class*="text-yellow-400"],
+html[data-design="clay"] [class*="text-yellow-500"] { color: #9a5a34; }
+html[data-design="clay"] [class*="text-blue-100"],
+html[data-design="clay"] [class*="text-blue-200"],
+html[data-design="clay"] [class*="text-blue-300"],
+html[data-design="clay"] [class*="text-blue-400"],
+html[data-design="clay"] [class*="text-blue-500"],
+html[data-design="clay"] [class*="text-sky-100"],
+html[data-design="clay"] [class*="text-sky-200"],
+html[data-design="clay"] [class*="text-sky-300"],
+html[data-design="clay"] [class*="text-sky-400"],
+html[data-design="clay"] [class*="text-sky-500"],
+html[data-design="clay"] [class*="text-cyan-100"],
+html[data-design="clay"] [class*="text-cyan-200"],
+html[data-design="clay"] [class*="text-cyan-300"],
+html[data-design="clay"] [class*="text-cyan-400"],
+html[data-design="clay"] [class*="text-cyan-500"],
+html[data-design="clay"] [class*="text-indigo-100"],
+html[data-design="clay"] [class*="text-indigo-200"],
+html[data-design="clay"] [class*="text-indigo-300"],
+html[data-design="clay"] [class*="text-indigo-400"],
+html[data-design="clay"] [class*="text-indigo-500"],
+html[data-design="clay"] [class*="text-violet-100"],
+html[data-design="clay"] [class*="text-violet-200"],
+html[data-design="clay"] [class*="text-violet-300"],
+html[data-design="clay"] [class*="text-violet-400"],
+html[data-design="clay"] [class*="text-violet-500"],
+html[data-design="clay"] [class*="text-purple-100"],
+html[data-design="clay"] [class*="text-purple-200"],
+html[data-design="clay"] [class*="text-purple-300"],
+html[data-design="clay"] [class*="text-purple-400"],
+html[data-design="clay"] [class*="text-purple-500"],
+html[data-design="clay"] [class*="text-fuchsia-100"],
+html[data-design="clay"] [class*="text-fuchsia-200"],
+html[data-design="clay"] [class*="text-fuchsia-300"],
+html[data-design="clay"] [class*="text-fuchsia-400"],
+html[data-design="clay"] [class*="text-fuchsia-500"],
+html[data-design="clay"] [class*="text-pink-100"],
+html[data-design="clay"] [class*="text-pink-200"],
+html[data-design="clay"] [class*="text-pink-300"],
+html[data-design="clay"] [class*="text-pink-400"],
+html[data-design="clay"] [class*="text-pink-500"],
+html[data-design="clay"] [class*="text-rose-100"],
+html[data-design="clay"] [class*="text-rose-200"],
+html[data-design="clay"] [class*="text-rose-300"],
+html[data-design="clay"] [class*="text-rose-400"],
+html[data-design="clay"] [class*="text-rose-500"] { color: #c0604a; }
+html[data-design="clay"] [class*="border-orange-"],
+html[data-design="clay"] [class*="border-amber-"],
+html[data-design="clay"] [class*="border-yellow-"],
+html[data-design="clay"] [class*="border-blue-"],
+html[data-design="clay"] [class*="border-sky-"],
+html[data-design="clay"] [class*="border-cyan-"],
+html[data-design="clay"] [class*="border-indigo-"],
+html[data-design="clay"] [class*="border-violet-"],
+html[data-design="clay"] [class*="border-purple-"],
+html[data-design="clay"] [class*="border-fuchsia-"],
+html[data-design="clay"] [class*="border-pink-"],
+html[data-design="clay"] [class*="border-rose-"] { border-color: #e3d2b6; }
+html[data-design="clay"] [class*=" bg-orange-"][class*="/"]:not(button):not(a),
+html[data-design="clay"] [class*=" bg-amber-"][class*="/"]:not(button):not(a),
+html[data-design="clay"] [class*=" bg-yellow-"][class*="/"]:not(button):not(a),
+html[data-design="clay"] [class*=" bg-blue-"][class*="/"]:not(button):not(a),
+html[data-design="clay"] [class*=" bg-sky-"][class*="/"]:not(button):not(a),
+html[data-design="clay"] [class*=" bg-cyan-"][class*="/"]:not(button):not(a),
+html[data-design="clay"] [class*=" bg-indigo-"][class*="/"]:not(button):not(a),
+html[data-design="clay"] [class*=" bg-violet-"][class*="/"]:not(button):not(a),
+html[data-design="clay"] [class*=" bg-purple-"][class*="/"]:not(button):not(a),
+html[data-design="clay"] [class*=" bg-fuchsia-"][class*="/"]:not(button):not(a),
+html[data-design="clay"] [class*=" bg-pink-"][class*="/"]:not(button):not(a),
+html[data-design="clay"] [class*=" bg-rose-"][class*="/"]:not(button):not(a) { background-color: rgba(226,115,90,.10); background-image: none; }
+html[data-design="clay"] button[class*="bg-orange-400 "],
+html[data-design="clay"] a[class*="bg-orange-400 "],
+html[data-design="clay"] button[class*="bg-orange-500 "],
+html[data-design="clay"] a[class*="bg-orange-500 "],
+html[data-design="clay"] button[class*="bg-orange-600 "],
+html[data-design="clay"] a[class*="bg-orange-600 "],
+html[data-design="clay"] button[class*="bg-amber-400 "],
+html[data-design="clay"] a[class*="bg-amber-400 "],
+html[data-design="clay"] button[class*="bg-amber-500 "],
+html[data-design="clay"] a[class*="bg-amber-500 "],
+html[data-design="clay"] button[class*="bg-amber-600 "],
+html[data-design="clay"] a[class*="bg-amber-600 "],
+html[data-design="clay"] button[class*="bg-yellow-400 "],
+html[data-design="clay"] a[class*="bg-yellow-400 "],
+html[data-design="clay"] button[class*="bg-yellow-500 "],
+html[data-design="clay"] a[class*="bg-yellow-500 "],
+html[data-design="clay"] button[class*="bg-yellow-600 "],
+html[data-design="clay"] a[class*="bg-yellow-600 "],
+html[data-design="clay"] button[class*="bg-blue-400 "],
+html[data-design="clay"] a[class*="bg-blue-400 "],
+html[data-design="clay"] button[class*="bg-blue-500 "],
+html[data-design="clay"] a[class*="bg-blue-500 "],
+html[data-design="clay"] button[class*="bg-blue-600 "],
+html[data-design="clay"] a[class*="bg-blue-600 "],
+html[data-design="clay"] button[class*="bg-sky-400 "],
+html[data-design="clay"] a[class*="bg-sky-400 "],
+html[data-design="clay"] button[class*="bg-sky-500 "],
+html[data-design="clay"] a[class*="bg-sky-500 "],
+html[data-design="clay"] button[class*="bg-sky-600 "],
+html[data-design="clay"] a[class*="bg-sky-600 "],
+html[data-design="clay"] button[class*="bg-cyan-400 "],
+html[data-design="clay"] a[class*="bg-cyan-400 "],
+html[data-design="clay"] button[class*="bg-cyan-500 "],
+html[data-design="clay"] a[class*="bg-cyan-500 "],
+html[data-design="clay"] button[class*="bg-cyan-600 "],
+html[data-design="clay"] a[class*="bg-cyan-600 "],
+html[data-design="clay"] button[class*="bg-indigo-400 "],
+html[data-design="clay"] a[class*="bg-indigo-400 "],
+html[data-design="clay"] button[class*="bg-indigo-500 "],
+html[data-design="clay"] a[class*="bg-indigo-500 "],
+html[data-design="clay"] button[class*="bg-indigo-600 "],
+html[data-design="clay"] a[class*="bg-indigo-600 "],
+html[data-design="clay"] button[class*="bg-violet-400 "],
+html[data-design="clay"] a[class*="bg-violet-400 "],
+html[data-design="clay"] button[class*="bg-violet-500 "],
+html[data-design="clay"] a[class*="bg-violet-500 "],
+html[data-design="clay"] button[class*="bg-violet-600 "],
+html[data-design="clay"] a[class*="bg-violet-600 "],
+html[data-design="clay"] button[class*="bg-purple-400 "],
+html[data-design="clay"] a[class*="bg-purple-400 "],
+html[data-design="clay"] button[class*="bg-purple-500 "],
+html[data-design="clay"] a[class*="bg-purple-500 "],
+html[data-design="clay"] button[class*="bg-purple-600 "],
+html[data-design="clay"] a[class*="bg-purple-600 "],
+html[data-design="clay"] button[class*="bg-fuchsia-400 "],
+html[data-design="clay"] a[class*="bg-fuchsia-400 "],
+html[data-design="clay"] button[class*="bg-fuchsia-500 "],
+html[data-design="clay"] a[class*="bg-fuchsia-500 "],
+html[data-design="clay"] button[class*="bg-fuchsia-600 "],
+html[data-design="clay"] a[class*="bg-fuchsia-600 "],
+html[data-design="clay"] button[class*="bg-pink-400 "],
+html[data-design="clay"] a[class*="bg-pink-400 "],
+html[data-design="clay"] button[class*="bg-pink-500 "],
+html[data-design="clay"] a[class*="bg-pink-500 "],
+html[data-design="clay"] button[class*="bg-pink-600 "],
+html[data-design="clay"] a[class*="bg-pink-600 "],
+html[data-design="clay"] button[class*="bg-rose-400 "],
+html[data-design="clay"] a[class*="bg-rose-400 "],
+html[data-design="clay"] button[class*="bg-rose-500 "],
+html[data-design="clay"] a[class*="bg-rose-500 "],
+html[data-design="clay"] button[class*="bg-rose-600 "],
+html[data-design="clay"] a[class*="bg-rose-600 "] { background-color: #e2735a; color: #fffaf3; border-radius: 9999px; min-height: 40px; box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), 0 3px 6px -2px rgba(90,60,30,.35); }
+/* TWINT und aehnliche Kapseln: dunkle Pille */
+html[data-design="clay"] .rounded-full.bg-red-500[class*="font-display"] {
+  background-color: #3b2a1e; color: #fbf4e8; text-transform: none; letter-spacing: 0;
+  font-family: "Nunito", system-ui, sans-serif !important; font-size: 13px; font-weight: 800;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.25), 0 3px 6px -2px rgba(90,60,30,.35);
+}
+/* Kleine Knoepfe in Karten: Pillen statt Ecken */
+html[data-design="clay"] button.rounded:not([class*="clay"]),
+html[data-design="clay"] button.rounded-md:not([class*="clay"]),
+html[data-design="clay"] a.rounded:not([class*="clay"]),
+html[data-design="clay"] a.rounded-md:not([class*="clay"]) { border-radius: 9999px; }
+/* Dunklere Flaechen ohne Rand: gleiche helle Knete wie Karten */
+html[data-design="clay"] div[class*="rounded-lg"][class*="bg-white/"]:not([class*="border"]),
+html[data-design="clay"] div[class*="rounded-xl"][class*="bg-white/"]:not([class*="border"]),
+html[data-design="clay"] div[class*="rounded-2xl"][class*="bg-white/"]:not([class*="border"]),
+html[data-design="clay"] button[class*="rounded-lg"][class*="bg-white/"],
+html[data-design="clay"] button[class*="rounded-xl"][class*="bg-white/"],
+html[data-design="clay"] button[class*="rounded-2xl"][class*="bg-white/"],
+html[data-design="clay"] a[class*="rounded-lg"][class*="bg-white/"],
+html[data-design="clay"] a[class*="rounded-xl"][class*="bg-white/"] {
+  background-color: #f4e9d7; border-color: transparent;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -4px 0 rgba(120,90,50,.08), 0 10px 22px -14px rgba(110,75,35,.55);
+}
+/* Kein Neon-Rand mehr um Karten */
+html[data-design="clay"] .wg-glow-border::before,
+html[data-design="clay"] .rainbow-glow-border::before { display: none; }
+/* Kartentitel gleich gross wie in den Start-Widgets */
+html[data-design="clay"] h2.font-display:not([class*="text-[1"]):not([class*="text-xs"]):not([class*="text-[9"]),
+html[data-design="clay"] h3.font-display:not([class*="text-[1"]):not([class*="text-xs"]):not([class*="text-[9"]) { font-size: 18px; line-height: 1.2; }
+/* Aufgaben-Titel */
+html[data-design="clay"] h3.font-display.uppercase.leading-tight,
+html[data-design="clay"] p.font-display.uppercase.leading-tight,
+html[data-design="clay"] span.font-display.uppercase.leading-tight,
+html[data-design="clay"] div.font-display.uppercase.leading-tight {
+  font-family: "Fraunces", Georgia, serif;
+  font-variation-settings: "SOFT" 100, "WONK" 1;
+  text-transform: none; letter-spacing: -0.01em; font-size: 16px; font-weight: 700;
+}
+/* Beitragskarten (TWINT): normale Karte statt Rot */
+html[data-design="clay"] div[class*="rounded-"][class*="border-red-"][class*="bg-red-"],
+html[data-design="clay"] div[class*="rounded-"][class*="border-red-"][class*="from-red-"] {
+  background-color: #f4e9d7; background-image: none; border-color: transparent; border-radius: 22px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -4px 0 rgba(120,90,50,.08), 0 10px 22px -14px rgba(110,75,35,.55);
+}
+html[data-design="clay"] a[class*="rounded-"][class*="border-red-"][class*="from-red-"],
+html[data-design="clay"] a[class*="rounded-"][class*="border-red-"][class*="bg-red-"],
+html[data-design="clay"] form[class*="rounded-"][class*="border"] {
+  background-color: #f4e9d7 !important; background-image: none !important; border-color: transparent; border-radius: 22px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -4px 0 rgba(120,90,50,.08), 0 10px 22px -14px rgba(110,75,35,.55);
+}
+/* Speichern in Gruen: gleiche Hauptaktion in Koralle */
+html[data-design="clay"] button[class*="bg-emerald-400 "],
+html[data-design="clay"] button[class*="bg-emerald-500 "],
+html[data-design="clay"] button[class*="bg-emerald-600 "],
+html[data-design="clay"] button[class*="bg-green-500 "] {
+  background-color: #e2735a; color: #fffaf3; border-radius: 9999px; min-height: 40px;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.12), 0 3px 6px -2px rgba(90,60,30,.35);
+}
+/* WG-Seiten: Titel mit Punkt wie ueberall */
+html[data-design="clay"] h1.font-display.text-4xl { font-size: 30px !important; line-height: 1.1; }
+html[data-design="clay"] h1.font-display.text-4xl::after { content: "."; color: #e2735a; }

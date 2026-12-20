@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { TabHeader } from "@/components/TabHeader";
+import { ClayPageHead } from "@/components/AnimatedBackground";
 import { compressImage } from "@/lib/image-compress";
 
 type Status = "gemeldet" | "in_bearbeitung" | "rueckmeldung" | "termin_gesetzt" | "erledigt";
@@ -153,6 +154,7 @@ export default function SchaedenPage() {
   return (
     <main className="min-h-screen px-4 pb-28 pt-6 text-white">
       <TabHeader title="Schäden" icon="🛠️" color="orange" showIcon={false} />
+      <ClayPageHead title="Schäden" icon="/clay/schaeden.webp" />
 
       <div className="mb-4 rounded-xl border border-orange-500/20 bg-orange-500/10 p-3 text-sm text-orange-100">
         Schäden allgemein melden, auf der Karte verorten und Sanierungs-/Kostenfolgen sichtbar machen.
