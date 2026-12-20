@@ -144,6 +144,13 @@ export default function TerminDetailPage() {
   const [pendenzen, setPendenzen] = useState<PendenzenResponse | null>(null);
   const [archiving, setArchiving] = useState(false);
   const [archivedAt, setArchivedAt] = useState<string | null>(null);
+  // Aufgeklappte Traktanden (Standard: alle zu, die Liste bleibt kurz).
+  const [openTraktanden, setOpenTraktanden] = useState<string[]>([]);
+  function toggleTraktandum(tId: string) {
+    setOpenTraktanden((cur) =>
+      cur.includes(tId) ? cur.filter((x) => x !== tId) : [...cur, tId]
+    );
+  }
   const [newTraktandum, setNewTraktandum] = useState("");
   const [newTraktandumNotes, setNewTraktandumNotes] = useState("");
   // Ersteller des neuen Traktandums — Default: ich selbst.
@@ -327,6 +334,7 @@ export default function TerminDetailPage() {
       }
       const created = (await res.json()) as Traktandum;
       setTermin({ ...termin, traktanden: [...termin.traktanden, created] });
+      setOpenTraktanden((cur) => [...cur, created.id]);
       setNewTraktandum("");
       setNewTraktandumNotes("");
       setNewTraktandumCreatorId(currentUserId);
@@ -895,6 +903,300 @@ export default function TerminDetailPage() {
       {/* Sitzungs-Template (nur bei Sitzung) */}
       {isSitzung && (
         <>
+          {/* Anwesend / Abgemeldet */}
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setAttendanceMode("anwesend")}
+              className="rounded-lg border border-gray-800 bg-white/5 p-2.5 text-left transition-colors hover:border-accent/40"
+            >
+              <p className="mb-0.5 font-mono text-[10px] text-accent">
+                Anwesend (
+                {termin.anwesend.length + termin.externalAttendees.length})
+              </p>
+              <p className="line-clamp-2 text-[10px] leading-relaxed text-gray-500">
+                {[
+                  ...termin.anwesend.map((p) => p.name),
+                  ...termin.externalAttendees,
+                ].join(", ") || "Tippe zum Auswählen…"}
+              </p>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAttendanceMode("abgemeldet")}
+              className="rounded-lg border border-gray-800 bg-white/5 p-2.5 text-left transition-colors hover:border-secondary/40"
+            >
+              <p className="mb-0.5 font-mono text-[10px] text-secondary">
+                Abgemeldet ({termin.abgemeldet.length})
+              </p>
+              <p className="line-clamp-2 text-[10px] leading-relaxed text-gray-500">
+                {termin.abgemeldet.map((p) => p.name).join(", ") ||
+                  "Tippe zum Auswählen…"}
+              </p>
+            </button>
+          </div>
+
+
+          {/* Traktanden */}
+          <section className="mb-6">
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
+                Traktanden
+              </h2>
+              {termin.traktanden.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setOpenTraktanden(
+                      openTraktanden.length === termin.traktanden.length
+                        ? []
+                        : termin.traktanden.map((t) => t.id)
+                    )
+                  }
+                  className="font-mono text-[10px] text-gray-500 hover:text-accent"
+                >
+                  {openTraktanden.length === termin.traktanden.length
+                    ? "Alle zuklappen"
+                    : "Alle aufklappen"}
+                </button>
+              )}
+            </div>
+            {/* Neues Traktandum: zuoberst, damit man es gleich erfassen kann */}
+            <form onSubmit={addTraktandum} className="mb-3 space-y-2">
+              <input
+                type="text"
+                value={newTraktandum}
+                onChange={(e) => setNewTraktandum(e.target.value)}
+                placeholder="Neues Traktandum..."
+                className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-white placeholder-gray-600 focus:border-accent focus:outline-none"
+              />
+              {newTraktandum.trim() !== "" && (
+              <textarea
+                value={newTraktandumNotes}
+                onChange={(e) => setNewTraktandumNotes(e.target.value)}
+                placeholder="Beschreibung (optional)…"
+                rows={2}
+                className="w-full resize-y rounded border border-gray-700 bg-gray-900 px-3 py-2 text-xs text-white placeholder-gray-600 focus:border-accent focus:outline-none"
+              />
+              )}
+              <div className="flex items-center gap-2">
+                {/* Ersteller-Picker — nur wenn man den Termin bearbeiten
+                    darf (Protokollant taggt im Namen einer anderen Person). */}
+                {termin.canEdit && allUsers.length > 0 ? (
+                  <>
+                    <label
+                      htmlFor="newTraktCreator"
+                      className="font-mono text-[10px] uppercase tracking-wider text-gray-500"
+                    >
+                      von
+                    </label>
+                    <select
+                      id="newTraktCreator"
+                      value={newTraktandumCreatorId}
+                      onChange={(e) =>
+                        setNewTraktandumCreatorId(e.target.value)
+                      }
+                      className="flex-1 rounded border border-gray-800 bg-gray-900/60 px-2.5 py-1 text-xs text-white focus:border-accent focus:outline-none"
+                    >
+                      {[...allUsers]
+                        .sort((a, b) => a.name.localeCompare(b.name, "de"))
+                        .map((u) => (
+                          <option key={u.id} value={u.id}>
+                            {u.id === currentUserId
+                              ? `${u.name} (ich)`
+                              : u.name}
+                            {u.fullName && u.fullName !== u.name
+                              ? ` — ${u.fullName}`
+                              : ""}
+                          </option>
+                        ))}
+                    </select>
+                  </>
+                ) : (
+                  <div className="flex-1" />
+                )}
+                <button
+                  type="submit"
+                  disabled={!newTraktandum.trim()}
+                  className="rounded bg-accent px-4 py-1.5 font-mono text-xs font-bold text-dark disabled:opacity-40"
+                >
+                  + Hinzufügen
+                </button>
+              </div>
+            </form>
+            <div className="space-y-3">
+              {termin.traktanden.map((t, i) => {
+                // Im normalen Modus nur eigene Traktanden bearbeiten.
+                // Der Protokoll-Modus bearbeitet weiterhin alle.
+                const own = t.createdById === currentUserId;
+                const open = openTraktanden.includes(t.id);
+                return (
+                <div
+                  key={t.id}
+                  onDragOver={(e) => {
+                    if (
+                      e.dataTransfer.types.includes("text/traktandum-id")
+                    ) {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = "move";
+                    }
+                  }}
+                  onDrop={(e) => {
+                    const fromId = e.dataTransfer.getData(
+                      "text/traktandum-id"
+                    );
+                    if (fromId) {
+                      e.preventDefault();
+                      reorderTo(fromId, t.id);
+                    }
+                  }}
+                  className="rounded-lg border border-gray-800 bg-white/5 p-3 transition-colors hover:border-gray-700"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="w-5 shrink-0 font-mono text-xs font-bold text-accent">
+                      {i + 1}.
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      {open && own ? (
+                        <TraktandumTitle
+                          traktandum={t}
+                          canEdit
+                          onSave={(newTitle) => saveTraktandumTitle(t.id, newTitle)}
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => toggleTraktandum(t.id)}
+                          className={`block w-full text-left text-sm font-medium text-white ${open ? "" : "truncate"}`}
+                        >
+                          {t.title}
+                        </button>
+                      )}
+                      <p className="mt-0.5 truncate text-xs text-gray-600">
+                        von {t.createdBy}
+                        {!open && t.notes.trim() !== "" ? " · mit Notizen" : ""}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => toggleTraktandum(t.id)}
+                      aria-expanded={open}
+                      aria-label={open ? "Zuklappen" : "Aufklappen"}
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-gray-500 hover:text-accent"
+                    >
+                      <span className={`transition-transform ${open ? "rotate-180" : ""}`}>▾</span>
+                    </button>
+                  </div>
+                  {open && (
+                  <div className="mt-3 flex items-start gap-2">
+                    <div className="flex flex-col items-center gap-0.5">
+                      {termin.canEdit && (
+                        <span
+                          draggable
+                          onDragStart={(e) => {
+                            e.dataTransfer.effectAllowed = "move";
+                            e.dataTransfer.setData(
+                              "text/traktandum-id",
+                              t.id
+                            );
+                          }}
+                          className="cursor-grab select-none text-gray-600 hover:text-accent"
+                          title="Zum Verschieben ziehen"
+                          aria-label="Traktandum verschieben"
+                        >
+                          ⋮⋮
+                        </span>
+                      )}
+                      {termin.canEdit && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => moveTraktandum(t.id, -1)}
+                            disabled={i === 0}
+                            aria-label="Nach oben"
+                            className="leading-none text-gray-500 hover:text-accent disabled:opacity-20"
+                          >
+                            ▲
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveTraktandum(t.id, 1)}
+                            disabled={i === termin.traktanden.length - 1}
+                            aria-label="Nach unten"
+                            className="leading-none text-gray-500 hover:text-accent disabled:opacity-20"
+                          >
+                            ▼
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      {own ? (
+                        <RichNotes
+                          value={t.notes}
+                          onChange={(v) => updateTraktandumNotes(t.id, v)}
+                          onBlur={(v) => saveTraktandumNotes(t.id, v)}
+                          placeholder="Notizen / Was wurde besprochen..."
+                          minHeight={80}
+                          pendenzUsers={allUsers}
+                          onCreatePendenz={async (title, assignedToIds) => {
+                            try {
+                              const res = await fetch("/api/aufgaben", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({
+                                  title,
+                                  assignedToIds,
+                                  sourceTerminId: id,
+                                  sourceTraktandumId: t.id,
+                                }),
+                              });
+                              if (res.ok) loadPendenzen();
+                              return { ok: res.ok };
+                            } catch {
+                              return { ok: false };
+                            }
+                          }}
+                        />
+                      ) : (
+                        <ReadOnlyNotes notes={t.notes} />
+                      )}
+
+                      {/* Drafts (Pendenzen die noch nicht publiziert sind) */}
+                      <DraftListForTraktandum
+                        drafts={(pendenzen?.drafts ?? []).filter(
+                          (d) => d.sourceTraktandumId === t.id
+                        )}
+                        terminArchived={termin.isArchived}
+                        canEdit={own}
+                        onDelete={async (aufgabeId) => {
+                          if (!confirm("Pendenz wirklich löschen?")) return;
+                          await fetch(`/api/aufgaben/${aufgabeId}`, {
+                            method: "DELETE",
+                          }).catch(() => {});
+                          loadPendenzen();
+                        }}
+                      />
+                    </div>
+                    {own && (
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTraktandumId(t.id)}
+                        className="text-lg leading-none text-gray-600 hover:text-red-400"
+                        aria-label="Traktandum löschen"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                  )}
+                </div>
+                );
+              })}
+            </div>
+
+          </section>
+
           {/* Sitzungsleitung & Protokollführung */}
           <div className="mb-3 grid grid-cols-2 gap-2">
             <div>
@@ -1008,254 +1310,9 @@ export default function TerminDetailPage() {
             )}
           </div>
 
-          {/* Anwesend / Abgemeldet */}
-          <div className="mb-3 grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setAttendanceMode("anwesend")}
-              className="rounded-lg border border-gray-800 bg-white/5 p-2.5 text-left transition-colors hover:border-accent/40"
-            >
-              <p className="mb-0.5 font-mono text-[10px] text-accent">
-                Anwesend (
-                {termin.anwesend.length + termin.externalAttendees.length})
-              </p>
-              <p className="line-clamp-2 text-[10px] leading-relaxed text-gray-500">
-                {[
-                  ...termin.anwesend.map((p) => p.name),
-                  ...termin.externalAttendees,
-                ].join(", ") || "Tippe zum Auswählen…"}
-              </p>
-            </button>
-            <button
-              type="button"
-              onClick={() => setAttendanceMode("abgemeldet")}
-              className="rounded-lg border border-gray-800 bg-white/5 p-2.5 text-left transition-colors hover:border-secondary/40"
-            >
-              <p className="mb-0.5 font-mono text-[10px] text-secondary">
-                Abgemeldet ({termin.abgemeldet.length})
-              </p>
-              <p className="line-clamp-2 text-[10px] leading-relaxed text-gray-500">
-                {termin.abgemeldet.map((p) => p.name).join(", ") ||
-                  "Tippe zum Auswählen…"}
-              </p>
-            </button>
-          </div>
-
-
           {/* Pendenzen aus frueheren Sitzungen */}
           <PendenzenBlock data={pendenzen} onReload={loadPendenzen} />
 
-          {/* Traktanden */}
-          <section className="mb-6">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
-                Traktanden
-              </h2>
-              <span className="font-mono text-[10px] text-gray-600">
-                Reihenfolge: Pfeile oder ziehen
-              </span>
-            </div>
-            <div className="space-y-3">
-              {termin.traktanden.map((t, i) => (
-                <div
-                  key={t.id}
-                  onDragOver={(e) => {
-                    if (
-                      e.dataTransfer.types.includes("text/traktandum-id")
-                    ) {
-                      e.preventDefault();
-                      e.dataTransfer.dropEffect = "move";
-                    }
-                  }}
-                  onDrop={(e) => {
-                    const fromId = e.dataTransfer.getData(
-                      "text/traktandum-id"
-                    );
-                    if (fromId) {
-                      e.preventDefault();
-                      reorderTo(fromId, t.id);
-                    }
-                  }}
-                  className="rounded-lg border border-gray-800 bg-white/5 p-3 transition-colors hover:border-gray-700"
-                >
-                  <div className="flex items-start gap-2">
-                    <div className="flex flex-col items-center gap-0.5">
-                      {termin.canEdit && (
-                        <span
-                          draggable
-                          onDragStart={(e) => {
-                            e.dataTransfer.effectAllowed = "move";
-                            e.dataTransfer.setData(
-                              "text/traktandum-id",
-                              t.id
-                            );
-                          }}
-                          className="cursor-grab select-none text-gray-600 hover:text-accent"
-                          title="Zum Verschieben ziehen"
-                          aria-label="Traktandum verschieben"
-                        >
-                          ⋮⋮
-                        </span>
-                      )}
-                      <span className="font-mono text-xs font-bold text-accent">
-                        {i + 1}.
-                      </span>
-                      {termin.canEdit && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => moveTraktandum(t.id, -1)}
-                            disabled={i === 0}
-                            aria-label="Nach oben"
-                            className="leading-none text-gray-500 hover:text-accent disabled:opacity-20"
-                          >
-                            ▲
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => moveTraktandum(t.id, 1)}
-                            disabled={i === termin.traktanden.length - 1}
-                            aria-label="Nach unten"
-                            className="leading-none text-gray-500 hover:text-accent disabled:opacity-20"
-                          >
-                            ▼
-                          </button>
-                        </>
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <TraktandumTitle
-                        traktandum={t}
-                        canEdit={t.canEdit}
-                        onSave={(newTitle) => saveTraktandumTitle(t.id, newTitle)}
-                      />
-                      <p className="mt-0.5 mb-2 text-xs text-gray-600">
-                        von {t.createdBy}
-                      </p>
-                      {t.canEdit ? (
-                        <RichNotes
-                          value={t.notes}
-                          onChange={(v) => updateTraktandumNotes(t.id, v)}
-                          onBlur={(v) => saveTraktandumNotes(t.id, v)}
-                          placeholder="Notizen / Was wurde besprochen..."
-                          minHeight={80}
-                          pendenzUsers={allUsers}
-                          onCreatePendenz={async (title, assignedToIds) => {
-                            try {
-                              const res = await fetch("/api/aufgaben", {
-                                method: "POST",
-                                headers: { "Content-Type": "application/json" },
-                                body: JSON.stringify({
-                                  title,
-                                  assignedToIds,
-                                  sourceTerminId: id,
-                                  sourceTraktandumId: t.id,
-                                }),
-                              });
-                              if (res.ok) loadPendenzen();
-                              return { ok: res.ok };
-                            } catch {
-                              return { ok: false };
-                            }
-                          }}
-                        />
-                      ) : (
-                        <ReadOnlyNotes notes={t.notes} />
-                      )}
-
-                      {/* Drafts (Pendenzen die noch nicht publiziert sind) */}
-                      <DraftListForTraktandum
-                        drafts={(pendenzen?.drafts ?? []).filter(
-                          (d) => d.sourceTraktandumId === t.id
-                        )}
-                        terminArchived={termin.isArchived}
-                        canEdit={t.canEdit}
-                        onDelete={async (aufgabeId) => {
-                          if (!confirm("Pendenz wirklich löschen?")) return;
-                          await fetch(`/api/aufgaben/${aufgabeId}`, {
-                            method: "DELETE",
-                          }).catch(() => {});
-                          loadPendenzen();
-                        }}
-                      />
-                    </div>
-                    {t.canEdit && (
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTraktandumId(t.id)}
-                        className="text-lg leading-none text-gray-600 hover:text-red-400"
-                        aria-label="Traktandum löschen"
-                      >
-                        ×
-                      </button>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Neues Traktandum */}
-            <form onSubmit={addTraktandum} className="mt-3 space-y-2">
-              <input
-                type="text"
-                value={newTraktandum}
-                onChange={(e) => setNewTraktandum(e.target.value)}
-                placeholder="Titel des Traktandums..."
-                className="w-full rounded border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-white placeholder-gray-600 focus:border-accent focus:outline-none"
-              />
-              <textarea
-                value={newTraktandumNotes}
-                onChange={(e) => setNewTraktandumNotes(e.target.value)}
-                placeholder="Beschreibung (optional)…"
-                rows={2}
-                className="w-full resize-y rounded border border-gray-700 bg-gray-900 px-3 py-2 text-xs text-white placeholder-gray-600 focus:border-accent focus:outline-none"
-              />
-              <div className="flex items-center gap-2">
-                {/* Ersteller-Picker — nur wenn man den Termin bearbeiten
-                    darf (Protokollant taggt im Namen einer anderen Person). */}
-                {termin.canEdit && allUsers.length > 0 ? (
-                  <>
-                    <label
-                      htmlFor="newTraktCreator"
-                      className="font-mono text-[10px] uppercase tracking-wider text-gray-500"
-                    >
-                      von
-                    </label>
-                    <select
-                      id="newTraktCreator"
-                      value={newTraktandumCreatorId}
-                      onChange={(e) =>
-                        setNewTraktandumCreatorId(e.target.value)
-                      }
-                      className="flex-1 rounded border border-gray-800 bg-gray-900/60 px-2.5 py-1 text-xs text-white focus:border-accent focus:outline-none"
-                    >
-                      {[...allUsers]
-                        .sort((a, b) => a.name.localeCompare(b.name, "de"))
-                        .map((u) => (
-                          <option key={u.id} value={u.id}>
-                            {u.id === currentUserId
-                              ? `${u.name} (ich)`
-                              : u.name}
-                            {u.fullName && u.fullName !== u.name
-                              ? ` — ${u.fullName}`
-                              : ""}
-                          </option>
-                        ))}
-                    </select>
-                  </>
-                ) : (
-                  <div className="flex-1" />
-                )}
-                <button
-                  type="submit"
-                  disabled={!newTraktandum.trim()}
-                  className="rounded bg-accent px-4 py-1.5 font-mono text-xs font-bold text-dark disabled:opacity-40"
-                >
-                  + Hinzufügen
-                </button>
-              </div>
-            </form>
-          </section>
 
           {/* PDF: Vorschau + Download nebeneinander */}
           <div className="mb-2 flex gap-2">

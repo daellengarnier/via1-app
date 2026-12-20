@@ -36,7 +36,7 @@ export async function GET() {
     prisma.wgEinkauf.findMany({
       where: { wgId: wg.id, done: false },
       orderBy: { createdAt: "desc" },
-      take: 4,
+      take: 8,
       select: { id: true, text: true },
     }),
   ]);

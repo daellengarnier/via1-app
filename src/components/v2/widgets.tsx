@@ -454,7 +454,11 @@ interface EinkaufData {
 }
 
 function EinkaufWidget({ size }: { size: WidgetSize }) {
-  const data = useJson<EinkaufData | null>("/api/home/wg-einkauf", null);
+  const [reload, setReload] = useState(0);
+  const data = useJson<EinkaufData | null>(`/api/home/wg-einkauf${reload ? `?r=${reload}` : ""}`, null);
+  if (size === "l" && data?.wg && data.unlocked) {
+    return <EinkaufListe data={data} onChange={() => setReload((n) => n + 1)} />;
+  }
   const wg = data?.wg ?? null;
   const href = wg ? `/meine-wg/${wg.slug}/einkauf` : "/meine-wg";
   const items = data?.items ?? [];
@@ -481,6 +485,103 @@ function EinkaufWidget({ size }: { size: WidgetSize }) {
       <Label>Einkaufsliste</Label>
       <span className={`${Big} line-clamp-2 text-[17px]`}>{main}</span>
       {sub && <span className="relative truncate text-[12.5px] font-bold text-clay-muted">{sub}</span>}
+    </Card>
+  );
+}
+
+// Grosse Variante: direkt auf dem Start abhaken und hinzufuegen.
+// Hoehe richtet sich nach der Liste (hoechstens 6 Eintraege sichtbar).
+function EinkaufListe({ data, onChange }: { data: EinkaufData; onChange: () => void }) {
+  const wg = data.wg!;
+  const api = `/api/meine-wg/${wg.slug}/einkauf`;
+  const [gone, setGone] = useState<string[]>([]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const items = (data.items ?? []).filter((i) => !gone.includes(i.id));
+  const open = Math.max(0, (data.open ?? 0) - gone.filter((id) => (data.items ?? []).some((i) => i.id === id)).length);
+  const shown = items.slice(0, 6);
+  const rest = open - shown.length;
+
+  async function check(id: string) {
+    setGone((g) => [...g, id]);
+    const res = await fetch(`${api}/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ done: true }),
+    }).catch(() => null);
+    if (!res?.ok) setGone((g) => g.filter((x) => x !== id));
+    onChange();
+  }
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    const t = text.trim();
+    if (!t || busy) return;
+    setBusy(true);
+    try {
+      const res = await fetch(api, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: t }),
+      });
+      if (res.ok) {
+        setText("");
+        onChange();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card className="flex flex-col gap-2" art="/clay/einkauf.webp" artSize={64} artClass="-right-1 -top-2">
+      <Link href={`/meine-wg/${wg.slug}/einkauf`} className="relative flex flex-col pr-[64px]">
+        <Label>Einkaufsliste</Label>
+        <span className="text-[12.5px] font-bold text-clay-muted">
+          {open === 0 ? "Alles da" : `${open} ${open === 1 ? "Sache" : "Sachen"} offen`}
+        </span>
+      </Link>
+      {shown.length > 0 && (
+        <ul className="relative flex flex-col">
+          {shown.map((i) => (
+            <li key={i.id}>
+              <button
+                type="button"
+                onClick={() => check(i.id)}
+                aria-label={`${i.text} abhaken`}
+                className="flex min-h-[38px] w-full items-center gap-2.5 text-left active:opacity-60"
+              >
+                <span className="h-[22px] w-[22px] shrink-0 rounded-full border-2 border-clay-muted/60" />
+                <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{i.text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {rest > 0 && (
+        <Link href={`/meine-wg/${wg.slug}/einkauf`} className="relative text-[12.5px] font-bold text-clay-muted">
+          {`und ${rest} weitere`}
+        </Link>
+      )}
+      <form onSubmit={add} className="relative flex gap-2">
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Hinzufügen"
+          aria-label="Zur Einkaufsliste hinzufügen"
+          maxLength={200}
+          enterKeyHint="done"
+          className="min-w-0 flex-1 rounded-full border border-clay-muted/30 bg-transparent px-3.5 py-2 text-[15px] font-semibold text-clay-ink placeholder:text-clay-muted"
+        />
+        <button
+          type="submit"
+          disabled={!text.trim() || busy}
+          aria-label="Hinzufügen"
+          className="h-[40px] w-[40px] shrink-0 rounded-full bg-clay-coral text-xl font-bold text-clay-white disabled:opacity-40"
+        >
+          +
+        </button>
+      </form>
     </Card>
   );
 }
