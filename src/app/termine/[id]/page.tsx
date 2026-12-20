@@ -110,6 +110,7 @@ interface TerminDetail {
   canEdit: boolean;
   isArchived: boolean;
   archivedAt: string | null;
+  protokollId?: string | null;
   traktanden: Traktandum[];
   mealSignups: MealSignup[];
   comments: TerminComment[];
@@ -767,8 +768,21 @@ export default function TerminDetailPage() {
                   })}
                 </>
               )}
-              . Für Korrekturen kannst du sie wieder eröffnen.
+              .{" "}
+              {termin.type === "sitzung"
+                ? "Die Traktanden sind gesperrt. Für Korrekturen kannst du sie wieder eröffnen."
+                : "Für Korrekturen kannst du sie wieder eröffnen."}
             </p>
+            {termin.protokollId && (
+              <a
+                href={`/api/sitzungsprotokolle/${termin.protokollId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-block rounded border border-accent/50 bg-accent/10 px-3 py-1.5 text-xs font-semibold text-accent"
+              >
+                Sitzungsprotokoll öffnen (PDF)
+              </a>
+            )}
           </div>
           <button
             type="button"
@@ -962,6 +976,7 @@ export default function TerminDetailPage() {
               )}
             </div>
             {/* Neues Traktandum: zuoberst, damit man es gleich erfassen kann */}
+            {!termin.isArchived && (
             <form onSubmit={addTraktandum} className="mb-3 space-y-2">
               <input
                 type="text"
@@ -1024,11 +1039,14 @@ export default function TerminDetailPage() {
                 </button>
               </div>
             </form>
+            )}
             <div className="space-y-3">
               {termin.traktanden.map((t, i) => {
                 // Im normalen Modus nur eigene Traktanden bearbeiten.
                 // Der Protokoll-Modus bearbeitet weiterhin alle.
-                const own = t.createdById === currentUserId;
+                // Archivierte Sitzung: alles nur lesbar, bis sie wieder
+                // eroeffnet wird.
+                const own = !termin.isArchived && t.createdById === currentUserId;
                 const open = openTraktanden.includes(t.id);
                 return (
                 <div
@@ -1090,7 +1108,7 @@ export default function TerminDetailPage() {
                   {open && (
                   <div className="mt-3 flex items-start gap-2">
                     <div className="flex flex-col items-center gap-0.5">
-                      {termin.canEdit && (
+                      {termin.canEdit && !termin.isArchived && (
                         <span
                           draggable
                           onDragStart={(e) => {
@@ -1107,7 +1125,7 @@ export default function TerminDetailPage() {
                           ⋮⋮
                         </span>
                       )}
-                      {termin.canEdit && (
+                      {termin.canEdit && !termin.isArchived && (
                         <>
                           <button
                             type="button"

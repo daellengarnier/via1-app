@@ -55,13 +55,25 @@ export async function GET(
   if (!termin) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
-  return NextResponse.json(
-    serializeTerminDetail(termin, session.user.id, {
+  return NextResponse.json({
+    ...serializeTerminDetail(termin, session.user.id, {
       id: session.user.id,
       name: session.user.name,
       roles: session.user.roles ?? [],
-    })
-  );
+    }),
+    protokollId: await protokollIdFor(termin.id),
+  });
+}
+
+// Abgelegtes Sitzungsprotokoll (falls vorhanden), damit die archivierte
+// Sitzung direkt darauf verlinken kann.
+async function protokollIdFor(terminId: string): Promise<string | null> {
+  const p = await prisma.sitzungsprotokoll.findFirst({
+    where: { terminId },
+    orderBy: { createdAt: "desc" },
+    select: { id: true },
+  });
+  return p?.id ?? null;
 }
 
 // PATCH /api/termine/[id] — Titel, Ort, Sitzungsleitung, Protokollfuehrung,
@@ -228,13 +240,14 @@ export async function PATCH(
     }
   }
 
-  return NextResponse.json(
-    serializeTerminDetail(termin, session.user.id, {
+  return NextResponse.json({
+    ...serializeTerminDetail(termin, session.user.id, {
       id: session.user.id,
       name: session.user.name,
       roles: session.user.roles ?? [],
-    })
-  );
+    }),
+    protokollId: await protokollIdFor(termin.id),
+  });
 }
 
 // DELETE /api/termine/[id]
