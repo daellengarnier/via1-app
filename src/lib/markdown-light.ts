@@ -8,7 +8,7 @@
 // escaped, danach werden nur die erlaubten Markdown-Marker durch
 // Tags ersetzt). Resultat ist sicher fuer dangerouslySetInnerHTML.
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
   return s
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -17,14 +17,15 @@ function escapeHtml(s: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function inline(escaped: string): string {
+export function inline(escaped: string): string {
   // Reihenfolge: zuerst die laengeren Marker, danach die kuerzeren,
   // damit ** nicht als 2x* gematcht wird.
   let s = escaped;
+  s = s.replace(/\*\*\*([^*\n]+)\*\*\*/g, "<strong><em>$1</em></strong>");
   s = s.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
-  s = s.replace(/__([^_\n]+)__/g, "<u>$1</u>");
   s = s.replace(/(?:^|(?<=[^*]))\*([^*\n]+)\*(?=$|[^*])/g, "<em>$1</em>");
   s = s.replace(/(?:^|(?<=[^_]))_([^_\n]+)_(?=$|[^_])/g, "<em>$1</em>");
+  s = s.replace(/__((?:[^_\n]|_(?!_))+)__/g, "<u>$1</u>");
   return s;
 }
 

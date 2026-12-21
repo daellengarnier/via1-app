@@ -1481,3 +1481,7 @@ html[data-design="clay"] input.flex-1 { min-width: 0; }
 
 /* Knete: fett in Notizen in der Textfarbe, nicht in Weiss (heller Grund) */
 html[data-design="clay"] .markdown-body strong { color: inherit; }
+
+/* Notizfeld mit sichtbarer Formatierung (components/NotesEditor) */
+.notes-editor[data-empty="true"]::before { content: attr(data-placeholder); position: absolute; left: 1rem; right: 1rem; color: #6b7280; white-space: pre-wrap; pointer-events: none; }
+.notes-editor ul, .notes-editor ol { margin: 0.2em 0; }
