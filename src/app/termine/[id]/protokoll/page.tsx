@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { renderMarkdown } from "@/lib/markdown-light";
 import { buildProtokollPdf, formatProtokollDate } from "@/lib/protokoll-pdf";
 
 // Protokoll-Modus (2026-12): Sitzung protokollieren, vor allem am Laptop.
@@ -993,6 +994,99 @@ function TraktandumEditor({
     ta.style.height = `${Math.max(260, ta.scrollHeight + 4)}px`;
   }, [notes]);
 
+  // --- Formatierung der Notizen (gleiches Markdown wie auf der Sitzungsseite) ---
+  const [preview, setPreview] = useState(false);
+
+  function setNotesAndSelect(next: string, selStart: number, selEnd: number) {
+    // Text und Cursor sofort im Feld setzen, nicht erst nach dem naechsten
+    // Rendern: sonst landet schnelles Weitertippen an der alten Stelle.
+    const t = notesRef.current;
+    if (t) {
+      t.value = next;
+      t.focus();
+      t.setSelectionRange(selStart, selEnd);
+    }
+    onNotes(next);
+    requestAnimationFrame(() => {
+      const el = notesRef.current;
+      if (el && el.value === next) el.setSelectionRange(selStart, selEnd);
+    });
+  }
+
+  // Markierung umschliessen (fett, kursiv, unterstrichen). Ist sie schon
+  // umschlossen, wird die Formatierung wieder entfernt.
+  function wrap(mark: string) {
+    const ta = notesRef.current;
+    if (!ta) return;
+    const { selectionStart: a, selectionEnd: b, value: v } = ta;
+    const sel = v.slice(a, b);
+    const m = mark.length;
+    if (v.slice(a - m, a) === mark && v.slice(b, b + m) === mark) {
+      setNotesAndSelect(v.slice(0, a - m) + sel + v.slice(b + m), a - m, b - m);
+      return;
+    }
+    setNotesAndSelect(v.slice(0, a) + mark + sel + mark + v.slice(b), a + m, b + m);
+  }
+
+  // Zeilen der Markierung mit einem Zeichen beginnen lassen (Liste,
+  // Nummern, Beschluss). Vorhandene Listenzeichen werden ersetzt.
+  function prefix(make: (i: number) => string) {
+    const ta = notesRef.current;
+    if (!ta) return;
+    const { selectionStart: a, selectionEnd: b, value: v } = ta;
+    const from = v.lastIndexOf("\n", a - 1) + 1;
+    const nl = v.indexOf("\n", b);
+    const to = nl === -1 ? v.length : nl;
+    const lines = v.slice(from, to).split("\n");
+    const strip = (ln: string) => ln.replace(/^\s*(?:\*\*Beschluss:\*\*|[-*•]|\d+\.)\s+/, "");
+    const allHave = lines.every((ln, i) => ln.startsWith(make(i)));
+    const out = lines.map((ln, i) => (allHave ? strip(ln) : make(i) + strip(ln))).join("\n");
+    setNotesAndSelect(v.slice(0, from) + out + v.slice(to), from + out.length, from + out.length);
+  }
+
+  function onNotesKey(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key === "Enter") {
+      e.preventDefault();
+      todoRef.current?.focus();
+      return;
+    }
+    if (mod && !e.shiftKey && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === "b" || k === "i" || k === "u") {
+        e.preventDefault();
+        wrap(k === "b" ? "**" : k === "i" ? "*" : "__");
+        return;
+      }
+    }
+    // Enter in einer Liste: naechster Punkt. Auf leerem Punkt: Liste beenden.
+    if (e.key === "Enter" && !mod && !e.shiftKey && !e.altKey && !e.nativeEvent.isComposing) {
+      const ta = e.currentTarget;
+      const { selectionStart: a, selectionEnd: b, value: v } = ta;
+      if (a !== b) return;
+      const from = v.lastIndexOf("\n", a - 1) + 1;
+      const m = v.slice(from, a).match(/^(\s*)([-*•]|(\d+)\.)\s+(.*)$/);
+      if (!m) return;
+      e.preventDefault();
+      if ((m[4] ?? "").trim() === "") {
+        setNotesAndSelect(v.slice(0, from) + v.slice(a), from, from);
+        return;
+      }
+      const next = m[3] ? `${Number(m[3]) + 1}. ` : `${m[2]} `;
+      const ins = `\n${m[1] ?? ""}${next}`;
+      setNotesAndSelect(v.slice(0, a) + ins + v.slice(a), a + ins.length, a + ins.length);
+    }
+  }
+
+  const tools: { label: string; title: string; cls?: string; run: () => void }[] = [
+    { label: "F", title: "Fett (Ctrl/⌘ + B)", cls: "font-bold", run: () => wrap("**") },
+    { label: "K", title: "Kursiv (Ctrl/⌘ + I)", cls: "italic", run: () => wrap("*") },
+    { label: "U", title: "Unterstrichen (Ctrl/⌘ + U)", cls: "underline", run: () => wrap("__") },
+    { label: "• Liste", title: "Aufzählung", run: () => prefix(() => "- ") },
+    { label: "1. Liste", title: "Nummerierte Liste", run: () => prefix((i) => `${i + 1}. `) },
+    { label: "Beschluss", title: "Zeile als Beschluss markieren", run: () => prefix(() => "**Beschluss:** ") },
+  ];
+
   async function submitTodo() {
     const t = todoTitle.trim();
     if (!t || busy) return;
@@ -1044,25 +1138,62 @@ function TraktandumEditor({
         )}
       </div>
 
-      <label className="mt-6 block">
-        <span className="font-mono text-[10px] uppercase tracking-widest text-gray-500">Notizen / Diskussion</span>
+      <div className="mt-6">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="mr-auto font-mono text-[10px] uppercase tracking-widest text-gray-500">Notizen / Diskussion</span>
+          {!preview &&
+            tools.map((t) => (
+              <button
+                key={t.label}
+                type="button"
+                title={t.title}
+                aria-label={t.title}
+                // Fokus und Markierung im Textfeld behalten
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={t.run}
+                className={`rounded border border-gray-700 px-2.5 py-1 text-xs text-gray-300 hover:border-accent/70 hover:text-white ${t.cls ?? ""}`}
+              >
+                {t.label}
+              </button>
+            ))}
+          <button
+            type="button"
+            onClick={() => setPreview((p) => !p)}
+            aria-pressed={preview}
+            className={`rounded border px-2.5 py-1 text-xs ${
+              preview ? "border-accent bg-accent/15 text-accent" : "border-gray-700 text-gray-300 hover:text-white"
+            }`}
+          >
+            {preview ? "Bearbeiten" : "Vorschau"}
+          </button>
+        </div>
+        {preview && (
+          <div
+            className="markdown-body mt-1.5 rounded-lg border border-gray-800 bg-gray-950 p-4 text-[15px] leading-relaxed text-white"
+            style={{ minHeight: 260 }}
+            // renderMarkdown escaped allen Text und erlaubt nur fett, kursiv,
+            // unterstrichen und Listen.
+            // eslint-disable-next-line react/no-danger
+            dangerouslySetInnerHTML={{
+              __html: notes.trim() ? renderMarkdown(notes) : "<p>Noch keine Notizen.</p>",
+            }}
+          />
+        )}
         <textarea
           ref={notesRef}
           value={notes}
           onChange={(e) => onNotes(e.target.value)}
           onFocus={onFocusNotes}
           onBlur={onBlurNotes}
-          onKeyDown={(e) => {
-            if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
-              e.preventDefault();
-              todoRef.current?.focus();
-            }
-          }}
-          placeholder={"Was wurde besprochen? Was wurde entschieden?\n\n- Punkte mit Strich am Zeilenanfang\n- **fett** für Beschlüsse"}
-          className="mt-1.5 block w-full resize-none rounded-lg border border-gray-800 bg-gray-950 p-4 text-[15px] leading-relaxed text-white placeholder-gray-700 focus:border-accent/70 focus:outline-none"
+          onKeyDown={onNotesKey}
+          aria-label="Notizen / Diskussion"
+          placeholder={"Was wurde besprochen? Was wurde entschieden?\n\nMarkieren und oben formatieren, oder Ctrl/⌘ + B für fett.\nEine Zeile mit - beginnt eine Liste, Enter führt sie weiter."}
+          className={`mt-1.5 w-full resize-none rounded-lg border border-gray-800 bg-gray-950 p-4 text-[15px] leading-relaxed text-white placeholder-gray-700 focus:border-accent/70 focus:outline-none ${
+            preview ? "hidden" : "block"
+          }`}
           style={{ minHeight: 260 }}
         />
-      </label>
+      </div>
 
       <section className="mt-6 rounded-lg border border-accent/30 bg-accent/[0.04] p-4">
         <h2 className="font-mono text-[10px] uppercase tracking-widest text-accent">
