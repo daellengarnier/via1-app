@@ -691,13 +691,13 @@ export function HamburgerMenu() {
             </Link>
           )}
 
-          {/* Design-Schalter: neues Knete-Design testen (opt-in) */}
+          {/* Design-Schalter: zurueck zum Knete-Design (Standard seit 2026-12-21) */}
           <button
             onClick={() => switchDesign("clay")}
             className="mt-3 w-full rounded-lg border border-accent/50 bg-accent/10 py-3 text-center transition-colors hover:bg-accent/20"
           >
             <span className="block font-display text-[10px] font-bold uppercase tracking-widest text-accent">
-              NEUES DESIGN TESTEN
+              ZUM NEUEN DESIGN
             </span>
             <span className="mt-0.5 block text-[11px] text-gray-400">
               Beta, jederzeit zurückschaltbar

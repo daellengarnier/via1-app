@@ -1,14 +1,16 @@
-// Design-Schalter (2026-12): Das Knete-Redesign ist opt-in.
+// Design-Schalter: Seit 2026-12-21 ist das Knete-Design der Standard
+// fuer alle. Wer das alte Design will, schaltet in "Alles" zurueck.
 // Gespeichert als Cookie pro Geraet, damit Server-Komponenten (Layout,
 // Startseite) schon beim ersten Paint das richtige Design rendern.
-// Standard bleibt das alte Design, bis alle Seiten umgestellt sind.
+// Der Cookie-Name wurde bei der Umstellung gewechselt: eine fruehere
+// Wahl "classic" aus der Testphase gilt nicht mehr, alle starten in Knete.
 
 export type Design = "classic" | "clay";
 
-export const DESIGN_COOKIE = "via1-design";
+export const DESIGN_COOKIE = "via1-design-2";
 
 export function parseDesign(value: string | undefined | null): Design {
-  return value === "clay" ? "clay" : "classic";
+  return value === "classic" ? "classic" : "clay";
 }
 
 // Nur im Browser aufrufen. Setzt das Cookie fuer ein Jahr und laedt neu,
