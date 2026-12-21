@@ -14,7 +14,7 @@ import { NotesEditor, type NotesEditorHandle } from "@/components/NotesEditor";
 // Feldes) und zusaetzlich lokal gesichert, falls das WLAN wegbricht.
 // Todos sind Pendenz-Drafts (Aufgabe mit sourceTerminId, publishedAt
 // null) und werden beim Abschliessen publiziert, die Personen bekommen
-// eine Nachricht. Das PDF landet im Hausbuch unter Sitzungsprotokolle.
+// eine Nachricht. Das PDF landet bei den Protokollen (/hausbuch/sitzungsprotokolle).
 // Gleiche APIs wie die Termin-Seite, keine neuen Endpunkte.
 
 interface Person {
@@ -574,7 +574,7 @@ export default function ProtokollPage() {
               onClick={() => setView("abschluss")}
               num="✓"
               title="Abschliessen & ablegen"
-              meta="PDF ins Hausbuch, Todos verschicken"
+              meta="PDF zu den Protokollen, Todos verschicken"
             />
           </nav>
 
@@ -1544,7 +1544,7 @@ function Abschluss({
         <p className="text-5xl">✓</p>
         <h2 className="mt-3 text-2xl font-semibold text-white">Protokoll abgelegt</h2>
         <p className="mt-2 text-sm text-gray-400">
-          Das PDF liegt im Hausbuch unter Sitzungsprotokolle.
+          Das PDF liegt jetzt bei den Protokollen (unter «Alles»).
           {sent.todos > 0
             ? ` ${sent.todos} neue Todos sind jetzt bei den Aufgaben, ${sent.people} Person${sent.people === 1 ? "" : "en"} benachrichtigt.`
             : ""}
@@ -1597,7 +1597,7 @@ function Abschluss({
     <div className="mx-auto max-w-2xl">
       <h2 className="text-2xl font-semibold text-white">Abschliessen & ablegen</h2>
       <p className="mt-1 text-sm text-gray-500">
-        Beim Abschliessen wird das PDF im Hausbuch abgelegt, die Todos werden zu Aufgaben und die zugewiesenen Personen
+        Beim Abschliessen wird das PDF bei den Protokollen abgelegt (unter «Alles»), die Todos werden zu Aufgaben und die zugewiesenen Personen
         bekommen eine Nachricht. Die Sitzung wandert ins Archiv. Korrekturen sind später möglich: Sitzung wieder
         eröffnen und nochmals abschliessen.
       </p>

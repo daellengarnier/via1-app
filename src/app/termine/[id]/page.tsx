@@ -666,7 +666,7 @@ export default function TerminDetailPage() {
     if (
       !confirm(
         "Protokoll abschliessen?\n\n" +
-          "• Das PDF wird im Hausbuch unter „Sitzungsprotokolle“ abgelegt\n" +
+          "• Das PDF wird bei den Protokollen abgelegt (unter „Alles“)\n" +
           "• Die Sitzung wandert ins Archiv (Tab „Termine → 📦 Archiv“)\n\n" +
           "Du kannst die Sitzung später wieder eröffnen, falls eine Korrektur nötig ist."
       )
@@ -1365,7 +1365,7 @@ export default function TerminDetailPage() {
           </button>
           <p className="mb-5 px-1 text-center text-[10px] text-gray-500">
             Beim Abschliessen wird das PDF unter{" "}
-            <span className="text-emerald-300/80">Hausbuch → Sitzungsprotokolle</span>{" "}
+            <span className="text-emerald-300/80">Alles → Protokolle</span>{" "}
             für alle Bewohner:innen sichtbar abgelegt.
             {archivedAt && (
               <>
