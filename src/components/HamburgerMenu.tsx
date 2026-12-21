@@ -700,7 +700,7 @@ export function HamburgerMenu() {
               ZUM NEUEN DESIGN
             </span>
             <span className="mt-0.5 block text-[11px] text-gray-400">
-              Beta, jederzeit zurückschaltbar
+              Standard seit Dezember 2026
             </span>
           </button>
 
